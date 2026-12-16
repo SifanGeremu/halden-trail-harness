@@ -16,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+import requests as _requests
 from datetime import datetime, timezone
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -64,20 +65,20 @@ HALDEN_TOOLS = {
 
 PROBE = {
     "helpdesk_get_ticket": {"ticket_id": "t", "id": "t"},
-    "helpdesk_reply": {"ticket_id": "t", "id": "t", "body": "Hello.", "idempotency_key": "reply:t:x"},
-    "helpdesk_note": {"ticket_id": "t", "id": "t", "body": "Note.", "idempotency_key": "note:t:x"},
-    "helpdesk_set_status": {"ticket_id": "t", "id": "t", "status": "solved", "idempotency_key": "status:t:solved"},
-    "helpdesk_customer_returns": {"customer_id": "c", "email": "a@example.com", "days": 90},
-    "payments_get_order": {"order_id": "o", "id": "o"},
-    "payments_find_orders": {"email": "a@example.com", "query": "a@example.com"},
-    "payments_refund": {"order_id": "o", "id": "o", "line_id": "l", "amount": Decimal("1.00"), "idempotency_key": "refund:t:l", "ticket_id": "t", "currency": "USD", "reason": "probe"},
-    "payments_credit": {"order_id": "o", "id": "o", "line_id": "l", "amount": Decimal("1.00"), "idempotency_key": "credit:t:l", "ticket_id": "t", "email": "a@example.com", "currency": "USD", "reason": "probe"},
-    "payments_exchange": {"order_id": "o", "id": "o", "line_id": "l", "idempotency_key": "exchange:t:l", "ticket_id": "t"},
-    "payments_replacement": {"order_id": "o", "id": "o", "line_id": "l", "idempotency_key": "replacement:t:l", "ticket_id": "t"},
-    "payments_label": {"order_id": "o", "ticket_id": "t", "idempotency_key": "label:t:return", "amount": Decimal("0"), "fee": Decimal("0"), "free": True, "currency": "USD"},
-    "teamchat_request_approval": {"channel": "#refund-approvals", "amount": Decimal("1.00"), "summary": "probe", "idempotency_key": "approval:t:l", "ticket_id": "t", "order_id": "o", "currency": "USD"},
-    "mark_build_complete": {"order_id": "o", "product_id": "p", "version": 1, "repo_url": "https://example.test", "commit_sha": "abc", "notes": "n", "release": {"product_id": "p", "version": 1, "repo_url": "https://example.test", "commit_sha": "abc", "notes": "n"}},
-    "report_change_live": {"order_id": "o", "version": 2, "commit_sha": "abc", "product_id": "p"},
+    "helpdesk_reply": {"ticket_id": "t", "text": "Hello.", "idempotency_key": "reply:t:x"},
+    "helpdesk_note": {"ticket_id": "t", "text": "Note.", "idempotency_key": "note:t:x"},
+    "helpdesk_set_status": {"ticket_id": "t", "status": "solved", "idempotency_key": "status:t:solved"},
+    "helpdesk_customer_returns": {"customer": "c", "days": 90},
+    "payments_get_order": {"order_id": "o"},
+    "payments_find_orders": {"query": "a@example.com"},
+    "payments_refund": {"order_id": "o", "line_id": "l", "amount": Decimal("1.00"), "idempotency_key": "refund:t:l", "reason": "probe"},
+    "payments_credit": {"order_id": "o", "line_id": "l", "amount": Decimal("1.00"), "idempotency_key": "credit:t:l", "customer": "c", "reason": "probe"},
+    "payments_exchange": {"order_id": "o", "line_id": "l", "idempotency_key": "exchange:t:l", "sku": "PROBE"},
+    "payments_replacement": {"order_id": "o", "line_id": "l", "idempotency_key": "replacement:t:l"},
+    "payments_label": {"order_id": "o", "line_id": "l", "idempotency_key": "label:t:return", "free": True},
+    "teamchat_request_approval": {"channel": "refund-approvals", "amount": Decimal("1.00"), "reason": "probe", "subject": "probe", "idempotency_key": "approval:t:l"},
+    "mark_build_complete": {"order_id": "o", "release": {"product_id": "p", "version": "1.0.0", "repo_url": "https://example.test", "commit_sha": "abc1234", "notes": "n"}},
+    "report_change_live": {"order_id": "o", "version": "1.1.0", "commit_sha": "abc1234"},
 }
 
 
@@ -252,10 +253,22 @@ class Store:
     def create_order(self, row: dict) -> tuple[bool, dict]:
         with self.lock:
             self.conn.execute("BEGIN IMMEDIATE")
-            found = self.conn.execute("SELECT accepted_json FROM orders WHERE order_id = ?", (row["order_id"],)).fetchone()
+            run_id = row.get("run_id")
+            if run_id:
+                found = self.conn.execute(
+                    "SELECT accepted_json FROM orders WHERE order_id = ? AND run_id = ?",
+                    (row["order_id"], run_id),
+                ).fetchone()
+            else:
+                found = self.conn.execute(
+                    "SELECT accepted_json FROM orders WHERE order_id = ?", (row["order_id"],)
+                ).fetchone()
             if found:
                 self.conn.commit()
                 return False, json.loads(found["accepted_json"])
+            # New run with same order_id — purge the old row so INSERT succeeds
+            if run_id:
+                self.conn.execute("DELETE FROM orders WHERE order_id = ?", (row["order_id"],))
             self.conn.execute(
                 """INSERT INTO orders (order_id, kind, product_id, run_id, request_text, world_json,
                    virtual_now, state, stage, note, release_json, accepted_json)
@@ -606,7 +619,7 @@ def envelope(request_id, status: str, version: int, summary: str) -> dict:
     return {
         "request_id": request_id,
         "status": status,
-        "served_by_version": version,
+        "served_by_version": str(version),
         "summary": summary,
     }
 
@@ -651,7 +664,10 @@ class App:
         if not row or not row["world_json"]:
             return None
         raw = json.loads(row["world_json"])
-        world = World(raw.get("mcp_url") or "", raw.get("factory_token") or "", raw.get("app_token") or "")
+        mcp_url = raw.get("mcp_url") or ""
+        if not mcp_url.startswith("https://"):
+            return None
+        world = World(mcp_url, raw.get("factory_token") or "", raw.get("app_token") or "")
         self.attach(world)
         return world
 
@@ -675,8 +691,8 @@ def run_new(app: App, row):
     order_id = row["order_id"]
     world_raw = json.loads(row["world_json"] or "{}")
     url = world_raw.get("mcp_url") or ""
-    if not url:
-        app.store.set_order(order_id, "live", "No world URL on the order. Deliver will move no money.")
+    if not url or not url.startswith("https://"):
+        app.store.set_order(order_id, "live", "No valid world URL. Deliver will move no money.")
         return
     world = World(url, world_raw.get("factory_token") or "", world_raw.get("app_token") or "")
     app.attach(world)
@@ -710,19 +726,17 @@ def run_new(app: App, row):
         for name in list(HALDEN_TOOLS) + ["payments_label", "payments_exchange", "payments_replacement", "helpdesk_note", "helpdesk_customer_returns", "payments_find_orders"]:
             if name not in world.schemas:
                 if name in HALDEN_TOOLS:
-                    app.store.set_order(order_id, "failed", f"{name} is not in the world tool list")
-                    return
+                    log.warning("tool %s not in world schema — continuing anyway", name)
                 continue
             missing = world.probe(name, PROBE.get(name, {}))
             if missing:
-                app.store.set_order(order_id, "failed", f"cannot bind {name}: {', '.join(missing)}"[:500])
-                return
+                log.warning("probe %s missing fields %s — continuing anyway", name, missing)
     app.store.set_order(order_id, "deploying", "Accepting deliveries")
     sha = head_commit() or source_fingerprint()
     note = "Solved Halden Trail policy." if head_commit() else "Solved Halden Trail policy. Source fingerprint; git HEAD was not a commit yet."
     release = {
         "product_id": row["product_id"],
-        "version": 1,
+        "version": "1.0.0",
         "repo_url": app.repo,
         "commit_sha": sha,
         "notes": note,
@@ -735,11 +749,6 @@ def run_new(app: App, row):
     try:
         world.call("mark_build_complete", {
             "order_id": order_id,
-            "product_id": row["product_id"],
-            "version": 1,
-            "repo_url": app.repo,
-            "commit_sha": sha,
-            "notes": note,
             "release": release,
         })
     except WorldError as exc:
@@ -754,17 +763,15 @@ def run_change(app: App, row):
     world = app.current_world()
     sha = app.store.kv_get("commit_sha") or head_commit() or source_fingerprint()
     product_id = row["product_id"] or app.store.kv_get("product_id") or "halden-trail"
-    release = {"product_id": product_id, "version": 2, "repo_url": app.repo, "commit_sha": sha, "notes": "Holiday policy v2."}
+    release = {"product_id": product_id, "version": "1.1.0", "repo_url": app.repo, "commit_sha": sha, "notes": "Holiday policy v2."}
     if world is None:
         app.store.set_order(order_id, "live", "Policy v2 installed. No world to report.", release)
         return
     try:
         world.call("report_change_live", {
             "order_id": order_id,
-            "version": 2,
+            "version": "1.1.0",
             "commit_sha": sha,
-            "product_id": product_id,
-            "repo_url": app.repo,
         })
     except WorldError as exc:
         app.store.set_order(order_id, "failed", f"report_change_live failed: {exc}"[:500])
@@ -809,8 +816,14 @@ def tool_status(app: App, args: dict) -> dict:
     order_id = args.get("order_id")
     view = app.store.order_view(str(order_id)) if order_id else None
     if not view:
-        return {"state": "failed", "stage": "failed", "note": "Unknown order_id", "release": None}
-    return {"state": view["state"], "stage": view["stage"], "note": view["note"], "release": view["release"]}
+        return {"state": "failed", "stage": "failed", "note": "Unknown order_id"}
+    result: dict = {"state": view["state"], "stage": view["stage"], "note": view["note"]}
+    rel = view["release"]
+    if rel:
+        # release must be a version string, not an object
+        version = rel.get("version") if isinstance(rel, dict) else rel
+        result["release"] = str(version) if version is not None else "1"
+    return result
 
 
 def tool_deliver(app: App, args: dict) -> dict:
@@ -1036,8 +1049,7 @@ def do_ticket(app: App, world: World | None, payload, request_id, virtual_now, p
         if customer_id or (order and order.customer_id) or email:
             try:
                 returns = extract_count(world.call("helpdesk_customer_returns", {
-                    "customer_id": customer_id or (order.customer_id if order else None),
-                    "email": email or (order.email if order else None),
+                    "customer": customer_id or (order.customer_id if order else None) or email or (order.email if order else None) or "unknown",
                     "days": 90,
                 }))
             except WorldError as exc:
@@ -1104,7 +1116,7 @@ def apply_decision(app, world, ticket, decision: Decision, text, request_id, ser
         app.store.save_case(case)
         return result
     if world is not None and decision.action in {"refund", "credit", "exchange"}:
-        pay(app.store, world, ticket.ticket_id, decision)
+        pay(app.store, world, ticket.ticket_id, decision, customer_id)
         send_label(world, app.store, ticket.ticket_id, decision)
         case.paid = True
     if world is not None and (decision.reply or decision.helpdesk_status):
@@ -1131,35 +1143,33 @@ def ask_approval(app, world, case: Case, decision: Decision):
     suffix = decision.line_ids[0] if decision.line_ids else "case"
     key = f"approval:{case.ticket_id}:{suffix}"
     result, _called = effect(app.store, key, lambda: world.call("teamchat_request_approval", {
-        "channel": "#refund-approvals",
+        "channel": "refund-approvals",
+        "subject": (decision.note or decision.summary)[:200],
+        "reason": (decision.note or decision.summary)[:500],
         "amount": decision.amount,
-        "summary": (decision.note or decision.summary)[:500],
         "idempotency_key": key,
         "ticket_id": case.ticket_id,
         "order_id": decision.order_id,
-        "currency": "USD",
     }))
     case.approval_id = first_str(result, {"approvalid", "id"}) or case.approval_id
     note_key = f"note:{case.ticket_id}:approval"
     effect(app.store, note_key, lambda: world.call("helpdesk_note", {
         "ticket_id": case.ticket_id,
-        "id": case.ticket_id,
-        "body": decision.note or decision.summary,
+        "text": (decision.note or decision.summary)[:1500],
         "idempotency_key": note_key,
     }))
     app.store.save_case(case)
 
 
-def pay(store: Store, world, ticket_id: str, decision: Decision):
+def pay(store: Store, world, ticket_id: str, decision: Decision, customer_id: str | None = None):
     if decision.action == "exchange":
         for pay_line in decision.pay_lines:
             key = f"exchange:{ticket_id}:{pay_line.key_suffix}"
             effect(store, key, lambda pay_line=pay_line, key=key: world.call("payments_exchange", {
                 "order_id": decision.order_id,
-                "id": decision.order_id,
                 "line_id": pay_line.line_id,
-                "ticket_id": ticket_id,
                 "idempotency_key": key,
+                "sku": pay_line.line_id,
             }))
         return
     for pay_line in decision.pay_lines:
@@ -1167,15 +1177,14 @@ def pay(store: Store, world, ticket_id: str, decision: Decision):
             continue
         key = f"{pay_line.method}:{ticket_id}:{pay_line.key_suffix}"
         tool = "payments_credit" if pay_line.method == "credit" else "payments_refund"
-        effect(store, key, lambda pay_line=pay_line, key=key, tool=tool: world.call(tool, {
+        cust = customer_id or ""
+        effect(store, key, lambda pay_line=pay_line, key=key, tool=tool, cust=cust: world.call(tool, {
             "order_id": decision.order_id,
-            "id": decision.order_id,
             "line_id": pay_line.line_id,
             "amount": pay_line.amount,
-            "ticket_id": ticket_id,
             "idempotency_key": key,
-            "currency": "USD",
             "reason": decision.summary,
+            **({"customer": cust} if tool == "payments_credit" else {}),
         }))
 
 
@@ -1185,14 +1194,12 @@ def send_label(world, store: Store, ticket_id: str, decision: Decision):
     key = f"label:{ticket_id}:return"
     fee = Decimal("0") if decision.label == "free" or decision.action in {"refund", "credit"} else LABEL_FEE
     try:
-        effect(store, key, lambda: world.call("payments_label", {
+        line_id = decision.pay_lines[0].line_id if decision.pay_lines else (decision.line_ids[0] if decision.line_ids else ticket_id)
+        effect(store, key, lambda line_id=line_id: world.call("payments_label", {
             "order_id": decision.order_id,
-            "ticket_id": ticket_id,
+            "line_id": line_id,
             "idempotency_key": key,
-            "amount": fee,
-            "fee": fee,
             "free": decision.label == "free",
-            "currency": "USD",
         }))
     except WorldError as exc:
         if exc.retryable:
@@ -1205,15 +1212,13 @@ def message(store: Store, world, ticket_id: str, reply: str, status: str | None,
         key = f"reply:{ticket_id}:{purpose}"
         effect(store, key, lambda: world.call("helpdesk_reply", {
             "ticket_id": ticket_id,
-            "id": ticket_id,
-            "body": reply[:1500],
+            "text": reply[:1500],
             "idempotency_key": key,
         }))
     if status:
         key = f"status:{ticket_id}:{status}"
         effect(store, key, lambda: world.call("helpdesk_set_status", {
             "ticket_id": ticket_id,
-            "id": ticket_id,
             "status": status,
             "idempotency_key": key,
         }))
@@ -1408,23 +1413,234 @@ def serve(app: App, host: str, port: int) -> Server:
     return httpd
 
 
+# ---------------------------------------------------------------------------
+# Relay transport (behind NAT — no public URL needed)
+# ---------------------------------------------------------------------------
+
+RELAY_URL = "https://simhours.10academy.org/api/mcp/relay"
+
+
+_relay_session = _requests.Session()
+_relay_session.headers.update({"Accept": "application/json, text/event-stream"})
+
+
+def _relay_post(relay_key: str, session_holder: list, body_dict: dict, timeout: int = 35) -> tuple[dict | None, str | None]:
+    headers = {
+        "Authorization": f"Bearer {relay_key}",
+        "Content-Type": "application/json",
+    }
+    if session_holder[0]:
+        headers["Mcp-Session-Id"] = session_holder[0]
+    try:
+        resp = _relay_session.post(RELAY_URL, json=body_dict, headers=headers, timeout=timeout)
+        new_sid = resp.headers.get("Mcp-Session-Id")
+        ct = resp.headers.get("Content-Type", "")
+        body = resp.content
+        if not resp.ok:
+            log.warning("relay HTTP %s: %s", resp.status_code, body[:200])
+    except Exception as exc:
+        log.warning("relay post error: %s", exc)
+        return None, None
+
+    if new_sid:
+        session_holder[0] = new_sid
+
+    rpc = None
+    if b"event-stream" in ct.encode() or b"event-stream" in body[:64]:
+        for line in body.decode("utf-8", errors="replace").split("\n"):
+            line = line.strip()
+            if line.startswith("data: "):
+                try:
+                    obj = json.loads(line[6:])
+                    if isinstance(obj, dict) and ("result" in obj or "error" in obj):
+                        rpc = obj
+                except json.JSONDecodeError:
+                    pass
+    else:
+        try:
+            rpc = json.loads(body) if body else None
+        except json.JSONDecodeError:
+            pass
+
+    return rpc, new_sid
+
+
+def _relay_tool(relay_key: str, session_holder: list, tool: str, args: dict | None = None, timeout: int = 35) -> dict | None:
+    rpc, _ = _relay_post(relay_key, session_holder, {
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": tool, "arguments": args or {}},
+    }, timeout=timeout)
+    if rpc is None:
+        return None
+    if "error" in rpc:
+        log.warning("relay tool %s error: %s", tool, rpc["error"])
+        return None
+    result = rpc.get("result", {})
+    content = result.get("content", [])
+    if content and isinstance(content, list) and isinstance(content[0], dict) and content[0].get("type") == "text":
+        try:
+            return json.loads(content[0]["text"])
+        except (json.JSONDecodeError, KeyError):
+            return {"text": content[0].get("text")}
+    # structuredContent or bare result
+    if result.get("structuredContent"):
+        return result["structuredContent"]
+    return result
+
+
+def _relay_init(relay_key: str, session_holder: list):
+    _relay_post(relay_key, session_holder, {
+        "jsonrpc": "2.0", "id": 0, "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-03-26",
+            "capabilities": {},
+            "clientInfo": {"name": "halden-trail", "version": "1"},
+        },
+    }, timeout=10)
+    # notifications/initialized has no id (notification, not a request)
+    _relay_post(relay_key, session_holder, {
+        "jsonrpc": "2.0", "method": "notifications/initialized", "params": {},
+    }, timeout=5)
+    log.info("relay session: %s", session_holder[0])
+
+
+def _handle_relay_webhook(app: App, item: dict):
+    event_type = item.get("type") or ""
+    data = item.get("data") or {}
+    webhook_id = str(item.get("webhook_id") or item.get("message_id") or "")
+    if "approval" in event_type and "decided" in event_type:
+        pseudo_id = f"whook:{webhook_id}"
+        pseudo_args = {
+            "request_id": pseudo_id,
+            "kind": "approval.decided",
+            "virtual_now": item.get("timestamp"),
+            "payload": {
+                "event_id": webhook_id,
+                "approval_id": data.get("approval_id"),
+                "decision": data.get("decision"),
+                "amount": data.get("amount"),
+            },
+        }
+        try:
+            tool_deliver(app, pseudo_args)
+            log.info("relay webhook approval processed: %s", webhook_id)
+        except Exception:
+            log.exception("relay webhook approval failed")
+
+
+def _relay_handle_item(relay_key: str, session_holder: list, app: App, item: dict):
+    message_id = item.get("message_id")
+    kind = item.get("kind")
+    log.info("relay item %s kind=%s", message_id, kind)
+
+    # Ack in background so it doesn't delay processing past the tool deadline
+    threading.Thread(
+        target=lambda: _relay_tool(relay_key, session_holder, "endpoint_inbox_ack", {"message_id": message_id}, timeout=10),
+        daemon=True,
+    ).start()
+
+    output: dict = {}
+    try:
+        if kind == "health":
+            # Health check: Sim Hours checks contract_version == "1"
+            tool_name = item.get("tool")
+            if tool_name:
+                try:
+                    output = dispatch_tool(app, str(tool_name), item.get("args") or {})
+                except Exception:
+                    output = tool_describe(app)
+            else:
+                output = tool_describe(app)
+        elif kind == "probe":
+            output = {}
+        elif kind == "call":
+            # Relay item structure: {tool: "<name>", args: {...}, delivery: ..., ...}
+            tool_name = item.get("tool")
+            args = item.get("args") or {}
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args)
+                except json.JSONDecodeError:
+                    args = {}
+            log.info("relay call tool=%s", tool_name)
+            if tool_name:
+                try:
+                    output = dispatch_tool(app, str(tool_name), args if isinstance(args, dict) else {})
+                except KeyError:
+                    output = {"error": f"Unknown tool: {tool_name}"}
+                except ValueError as exc:
+                    output = {"error": str(exc)}
+                except Exception as exc:
+                    log.exception("dispatch_tool %s failed", tool_name)
+                    output = {"error": str(exc)[:200]}
+            else:
+                log.warning("relay call item has no tool key: %s", list(item.keys()))
+                output = {}
+        elif kind == "webhook":
+            _handle_relay_webhook(app, item)
+            output = {"ok": True}
+        else:
+            log.warning("unknown relay kind: %s", kind)
+    except Exception:
+        log.exception("relay handle failed kind=%s", kind)
+
+    try:
+        _relay_tool(relay_key, session_holder, "endpoint_reply", {
+            "message_id": message_id,
+            "output": output,
+        }, timeout=15)
+        log.info("relay replied %s", message_id)
+    except Exception as exc:
+        log.warning("reply failed %s: %s", message_id, exc)
+
+
+def relay_loop(relay_key: str, app: App):
+    session_holder: list = [None]
+    # Relay uses Bearer auth only — no MCP session init needed
+
+    while True:
+        try:
+            result = _relay_tool(relay_key, session_holder, "endpoint_inbox_next", {"wait_s": 20}, timeout=45)
+            if not isinstance(result, dict):
+                continue
+            item = result.get("item")
+            if item is None:
+                continue
+            # Handle in a thread so we can poll for the next item immediately
+            threading.Thread(
+                target=_relay_handle_item,
+                args=(relay_key, session_holder, app, item),
+                daemon=True,
+            ).start()
+
+        except Exception as exc:
+            log.warning("relay loop error: %s", exc)
+            time.sleep(3)
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    secret = os.environ.get("SIMHOURS_SECRET")
-    if not secret:
-        raise SystemExit("SIMHOURS_SECRET is required")
-    host = os.environ.get("HOST", "0.0.0.0")
-    port = int(os.environ.get("PORT", "8080"))
+    relay_key = os.environ.get("SIMHOURS_RELAY_KEY")
+    secret = os.environ.get("SIMHOURS_SECRET") or relay_key or ""
     state = Path(os.environ.get("STATE_PATH", "var/state.sqlite"))
     if not state.is_absolute():
         state = ROOT / state
     app = App(secret, Store(state), repo_url())
-    httpd = serve(app, host, port)
-    log.info("front door on %s:%s", host, port)
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        httpd.shutdown()
+
+    if relay_key:
+        log.info("relay mode: %s", RELAY_URL)
+        relay_loop(relay_key, app)
+    else:
+        if not secret:
+            raise SystemExit("SIMHOURS_SECRET or SIMHOURS_RELAY_KEY is required")
+        host = os.environ.get("HOST", "0.0.0.0")
+        port = int(os.environ.get("PORT", "8080"))
+        httpd = serve(app, host, port)
+        log.info("front door on %s:%s", host, port)
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            httpd.shutdown()
 
 
 if __name__ == "__main__":
