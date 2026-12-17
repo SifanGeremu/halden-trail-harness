@@ -1,0 +1,1 @@
+{"commit": "1558068bf96f3ece109a81eb1ea2dfa8baf0a62c", "cost": 0.0, "harness": "repo.py", "issue": 1, "model": "none", "outcome": "ok", "product": "harness-smoke-1797521034", "run_id": "smoke-1797521034", "secs": 9.895892858505249, "stage": "smoke", "tokens": 0, "ts": 1797521044.7707691}
