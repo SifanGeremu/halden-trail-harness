@@ -1,0 +1,117 @@
+"""Capture what the practice services really return, once, and hand the same shapes to the builder
+and the examiner. Without this, two models guess two sets of field names (the interim's failure).
+
+Domain-neutral: it reads the tool list the world publishes, calls only read-only tools on the
+PRACTICE copy, and feeds ids found in earlier responses into later calls.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+READ = re.compile(r"(^|_)(get|find|list|read|search|returns|fetch)(_|$)")
+SKIP = re.compile(r"reset|ask_person|mark_|report_|view$")
+IDLIKE = re.compile(r"(^|_)id$|^id$|email|number")
+
+
+def _nouns(tool: str) -> list[str]:
+    skip = {"get", "find", "list", "read", "search", "fetch", "returns", "customer"}
+    return [t[:-1] if t.endswith("s") and len(t) > 3 else t for t in tool.split("_")[1:] if t not in skip]
+
+
+def _ids(x, found: dict, nouns=(), depth=0):
+    """Harvest candidate argument values from a response: every *_id / id / email string."""
+    if depth > 6:
+        return
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if isinstance(v, (str, int)) and not isinstance(v, bool) and IDLIKE.search(k):
+                found.setdefault(k, []).append(v)
+                if k == "id" and depth <= 3:  # a bare id belongs to the noun the tool is about
+                    for n in nouns:
+                        found.setdefault(f"{n}_id", []).append(v)
+            _ids(v, found, nouns, depth + 1)
+    elif isinstance(x, list):
+        for v in x[:20]:
+            _ids(v, found, nouns, depth + 1)
+
+
+def _candidates(pname: str, found: dict, seed: dict):
+    if pname in seed:
+        return [seed[pname]]
+    out = list(found.get(pname, []))
+    stem = pname.split("_")[0]
+    out += [v for k, vs in found.items() if k.startswith(stem) for v in vs]
+    return list(dict.fromkeys(map(str, out)))[:3]
+
+
+def capture(world, schemas: dict, out_dir: str | Path, *, seed: dict | None = None, per_tool: int = 3) -> dict:
+    """-> {"responses": {tool: [{"args":..,"response":..}]}, "errors": {...}, "tools": [...]}."""
+    seed = seed or {}
+    found: dict = {}
+    for k, v in seed.items():
+        found.setdefault(k, []).append(v)
+    responses: dict = {}
+    errors: dict = {}
+    todo = [t for t in schemas if READ.search(t) and not SKIP.search(t)]
+    for _ in range(4):  # a pass can unlock ids for the next
+        progressed = False
+        for tool in list(todo):
+            sch = schemas[tool] or {}
+            props, req = sch.get("properties", {}), sch.get("required", [])
+            options = []
+            for p in req:
+                t = (props.get(p) or {}).get("type")
+                if p in ("days",) or t == "integer":
+                    options.append([props[p].get("default", 90) if props.get(p) else 90])
+                else:
+                    options.append(_candidates(p, found, seed))
+            if any(not o for o in options):
+                continue
+            tries = 0
+            for combo in _product(options)[:per_tool]:
+                args = dict(zip(req, combo))
+                try:
+                    resp = world.call(tool, args)
+                except Exception as exc:
+                    errors.setdefault(tool, []).append(f"{type(exc).__name__}: {exc}"[:150])
+                    continue
+                responses.setdefault(tool, []).append({"args": args, "response": resp})
+                _ids(resp, found, _nouns(tool))
+                tries += 1
+                progressed = True
+            if tries:
+                todo.remove(tool)
+        if not progressed:
+            break
+    out = {"responses": responses, "errors": errors, "not_called": sorted(todo)}
+    p = Path(out_dir)
+    p.mkdir(parents=True, exist_ok=True)
+    (p / "samples.json").write_text(json.dumps(out, indent=1, default=str))
+    return out
+
+
+def _product(options):
+    combos = [[]]
+    for o in options:
+        combos = [c + [v] for c in combos for v in o]
+    return combos or [[]]
+
+
+def _slim(schema: dict) -> dict:
+    """Parameter names, types and descriptions only: enough to call a tool, small enough to always fit."""
+    props = {k: {"type": v.get("type"), **({"description": v["description"][:120]} if v.get("description") else {}),
+                 **({"enum": v["enum"]} if v.get("enum") else {})} for k, v in (schema.get("properties") or {}).items()}
+    return {"params": props, "required": schema.get("required", [])}
+
+
+def for_prompt(captured: dict, schemas: dict | None = None) -> dict:
+    """What builders and the examiner see. Captured responses come FIRST so no length limit can cut them;
+    `field_names_are_exact` is the instruction both models are held to."""
+    out: dict = {}
+    if captured and captured.get("responses"):
+        out["captured_responses"] = {t: v[:2] for t, v in captured["responses"].items()}
+        out["note"] = "Use EXACTLY these field names and units in every service response and every read of one."
+    out["tools"] = {t: _slim(s) for t, s in (schemas or {}).items()}
+    return out

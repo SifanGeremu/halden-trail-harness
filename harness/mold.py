@@ -1,0 +1,148 @@
+"""Mold: the versioned description a product is built from (mold.yaml).
+
+Every rule carries its source (persona + question index, or a policy page) and an
+is_default flag. A default is a decision nobody told us; it always has a reason.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+
+import yaml
+
+RULE_RE = re.compile(r"(?<![A-Za-z0-9])(R\d{1,3})\s+([A-Z][^.\n:]{1,40})[.:]\s*((?:(?!\s(?<![A-Za-z0-9])R\d{1,3}\s+[A-Z][^.\n:]{1,40}[.:])[^\n])+)")
+
+# Decisions every product needs. If no answer touches a slot, the harness fills it
+# with its own default, and marks it so the client can be asked to confirm.
+SLOTS = {
+    "approval-limit": (("approval", "approve", "limit"),
+                       "Anything that moves money above the stated limit waits for a person's approval.",
+                       "Safest reading: money above the limit is never paid without a person."),
+    "missing-info": (("missing", "ask the customer", "unclear", "not enough", "identif"),
+                     "When information needed to act is missing, ask the requester and take no other action.",
+                     "Acting on incomplete information risks a wrong or unsafe outcome."),
+    "hand-off": (("person", "human", "legal", "injury", "dispute"),
+                 "Safety, legal, dispute or unusual cases go to a person.",
+                 "Wrong automatic decisions in these cases cost the most."),
+    "idempotency": (("idempotenc", "retry", "retries"),
+                    "Every money call carries a stable idempotency key; retry reads with backoff.",
+                    "A retried money call must never pay twice."),
+    "reply-style": (("sign", "plain", "short", "tone"),
+                    "Replies are short, plain, cite the rule used, and are signed with the client name.",
+                    "No style was stated."),
+    "success-metric": (("success", "close", "%", "percent", "zero"),
+                       "Success is routine requests handled without a person, with zero policy breaches.",
+                       "No metric was stated."),
+}
+
+
+@dataclass
+class Rule:
+    id: str
+    text: str
+    source: str            # "persona:q#" | "policy:<page>" | "default"
+    is_default: bool = False
+    reason: str = ""
+
+
+@dataclass
+class Mold:
+    product: str
+    version: int = 1
+    rules: list[Rule] = field(default_factory=list)
+    services: list[str] = field(default_factory=list)
+    kinds: list[str] = field(default_factory=lambda: ["ticket", "approval", "schedule"])
+    metrics: list[str] = field(default_factory=list)
+
+    def to_yaml(self) -> str:
+        return yaml.safe_dump(asdict(self), sort_keys=False, allow_unicode=True, width=100)
+
+    def sha(self) -> str:
+        return hashlib.sha256(self.to_yaml().encode()).hexdigest()[:12]
+
+    def save(self, path: str | Path) -> str:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(self.to_yaml())
+        return self.sha()
+
+    @classmethod
+    def load(cls, path: str | Path) -> "Mold":
+        d = yaml.safe_load(Path(path).read_text())
+        d["rules"] = [Rule(**r) for r in d.get("rules", [])]
+        return cls(**d)
+
+    def rule(self, rid: str):
+        return next((r for r in self.rules if r.id == rid), None)
+
+    def defaults(self) -> list[Rule]:
+        return [r for r in self.rules if r.is_default]
+
+
+def diff(old: Mold, new: Mold) -> dict:
+    """Rule-level diff, used by the change-over to know what to rebuild and re-check."""
+    a = {r.id: r for r in old.rules}
+    b = {r.id: r for r in new.rules}
+    return {"added": sorted(set(b) - set(a)), "removed": sorted(set(a) - set(b)),
+            "changed": sorted(i for i in set(a) & set(b) if a[i].text != b[i].text)}
+
+
+def build_mold(product: str, result: dict, *, extractor=None, version: int = 1) -> Mold:
+    """Turn discovery output into a mold. Explicit "R<n> Name. text" rules are lifted
+    verbatim; `extractor(question, answer)->[(id,text)]` (a model) may add unnumbered ones."""
+    rules: dict[str, Rule] = {}
+    n = 0
+    per_persona: dict[str, int] = {}
+
+    def add(rid, text, src):
+        if rid not in rules:
+            rules[rid] = Rule(rid, text.strip(), src)
+
+    for page in result.get("policy", []):
+        for m in RULE_RE.finditer(page["text"]):
+            add(m.group(1), f"{m.group(2).strip()}. {m.group(3).strip()}", f"policy:{page['page_id']}")
+    for qa in result["qa"]:
+        k = per_persona.get(qa["persona"], 0) + 1
+        per_persona[qa["persona"]] = k
+        src = f"{qa['persona']}:q{k}"
+        for m in RULE_RE.finditer(qa["answer"]):
+            add(m.group(1), f"{m.group(2).strip()}. {m.group(3).strip()}", src)
+        found = RULE_RE.search(qa["answer"])
+        if not found and not extractor:
+            for j, sent in enumerate(_rule_sentences(qa["answer"]), 1):
+                add(f"{qa['persona']}.{k}.{j}", sent, src)
+        if extractor:
+            for rid, text in extractor(qa["question"], qa["answer"]):
+                n += 1
+                add(rid or f"X{n}", text, src)
+    corpus = " ".join(q["answer"] for q in result["qa"]).lower() + " " + \
+             " ".join(p["text"] for p in result.get("policy", [])).lower()
+    for slot, (words, text, reason) in SLOTS.items():
+        if not any(w in corpus for w in words):
+            rules[f"D-{slot}"] = Rule(f"D-{slot}", text, "default", True, reason)
+    services = sorted({t for t in (result.get("tools") or [])})
+    metrics = sorted({m for q in result["qa"] for m in re.findall(r"\d+\s?%[^.]*", q["answer"])})
+    ordered = sorted(rules.values(), key=lambda r: (r.id[0] != "R", _num(r.id)))
+    return Mold(product, version, ordered, services, metrics=metrics)
+
+
+def _num(i: str) -> int:
+    m = re.search(r"\d+", i)
+    return int(m.group()) if m else 0
+
+
+SIGNAL = re.compile(r"\b(must|never|always|only|cannot|can't|no more than|at most|at least|within|"
+                    r"above|over|under|exactly|unless|except|if|when)\b|\d", re.I)
+
+
+def _rule_sentences(text: str) -> list[str]:
+    """Fallback when answers carry no rule numbers and no model is available:
+    keep sentences that state a condition, limit or number."""
+    out = []
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+        sent = sent.strip()
+        if len(sent) > 12 and SIGNAL.search(sent):
+            out.append(sent[:300])
+    return out

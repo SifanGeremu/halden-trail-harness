@@ -1,0 +1,148 @@
+"""Runs a checks file against a rules.py in a throwaway process. Knows nothing about any product.
+
+    python -m harness.check_runner rules.py checks.json k
+
+Prints one JSON object. Only this runner and the gate ever read checks.json.
+"""
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import re
+import sys
+
+READ_TOOL = re.compile(r"(^|_)(get|find|list|read|search|view|returns|fetch)(_|$)")
+
+
+class WorldFail(Exception):
+    pass
+
+
+class FakeCtx:
+    """Same surface as app_template.server.Ctx, backed by a scripted world."""
+
+    def __init__(self, world: dict):
+        self.world_script = copy.deepcopy(world)
+        self.calls: list[dict] = []
+        self._effects: dict = {}
+        self._events: dict = {}
+        self._state: dict = {}
+        self.approvals: dict = {}
+        self.product, self.version = "check", 0
+
+    @property
+    def world(self):
+        return self
+
+    def call(self, tool, args):
+        self.calls.append({"tool": tool, "args": copy.deepcopy(args)})
+        if tool not in self.world_script:
+            if not READ_TOOL.search(tool):
+                return {"ok": True, "status": "ok", "id": "auto-" + tool}  # an unscripted write succeeds
+            raise WorldFail(f"read tool {tool} not scripted")
+        resp = self.world_script[tool]
+        if isinstance(resp, list):
+            resp = resp.pop(0) if len(resp) > 1 else resp[0]
+        if isinstance(resp, dict) and "__by__" in resp:
+            resp = resp.get(str(args.get(resp["__by__"])), resp.get("*"))
+        if isinstance(resp, dict) and "__error__" in resp:
+            raise WorldFail(str(resp["__error__"]))
+        return copy.deepcopy(resp)
+
+    def effect(self, key, fn):
+        if key in self._effects:
+            return self._effects[key], False
+        self._effects[key] = fn()
+        return self._effects[key], True
+
+    def event_seen(self, event_id):
+        return self._events.get(event_id)
+
+    def event_done(self, event_id, result):
+        self._events[event_id] = result
+
+    def link_approval(self, approval_id, entity_id):
+        self.approvals[approval_id] = entity_id
+
+    def get(self, key, default=None):
+        return self._state.get(key, default)
+
+    def put(self, key, value):
+        self._state[key] = value
+
+
+def subset(want, got) -> bool:
+    if isinstance(want, dict):
+        return isinstance(got, dict) and all(k in got and subset(v, got[k]) for k, v in want.items())
+    if isinstance(want, list):
+        return isinstance(got, list) and len(want) == len(got) and all(subset(a, b) for a, b in zip(want, got))
+    if isinstance(want, (int, float)) and isinstance(got, (int, float)) and not isinstance(want, bool):
+        return want == got
+    return want == got
+
+
+def evaluate(handle, case: dict) -> list[str]:
+    ctx = FakeCtx(case.get("world") or {})
+    req = {"request_id": case.get("request_id", "chk-" + case["id"]), "kind": case["kind"],
+           "virtual_now": case.get("virtual_now"), "payload": copy.deepcopy(case.get("payload") or {})}
+    out = handle(ctx, copy.deepcopy(req)) or {}
+    exp = case.get("expect") or {}
+    bad: list[str] = []
+    if "status" in exp and out.get("status") != exp["status"]:
+        bad.append(f"status {out.get('status')!r} != {exp['status']!r}")
+    for want in exp.get("calls") or []:
+        if not any(c["tool"] == want["tool"] and subset(want.get("args") or {}, c["args"]) for c in ctx.calls):
+            bad.append(f"missing call {want['tool']} {want.get('args') or ''}")
+    for tool in exp.get("no_calls") or []:
+        if any(c["tool"] == tool for c in ctx.calls):
+            bad.append(f"forbidden call {tool}")
+    for tool, n in (exp.get("call_counts") or {}).items():
+        got = sum(c["tool"] == tool for c in ctx.calls)
+        if got != n:
+            bad.append(f"{tool} called {got}x, want {n}x")
+    text = (str(out.get("summary") or "") + " " + " ".join(map(str, out.get("rules") or []))).lower()
+    for s in exp.get("summary_contains") or []:
+        if str(s).lower() not in text:
+            bad.append(f"summary lacks {s!r}")
+    for c in ctx.calls:
+        if not READ_TOOL.search(c["tool"]) and not (c["args"] or {}).get("idempotency_key"):
+            bad.append(f"{c['tool']} sent without idempotency_key")
+    if exp.get("effects_once", case.get("money", False)):
+        keys1 = {c["args"].get("idempotency_key") for c in ctx.calls if (c["args"] or {}).get("idempotency_key")}
+        n1 = len(ctx.calls)
+        out2 = handle(ctx, copy.deepcopy(req)) or {}
+        keys2 = {c["args"].get("idempotency_key") for c in ctx.calls if (c["args"] or {}).get("idempotency_key")}
+        if keys2 - keys1:
+            bad.append("duplicate delivery produced new idempotency keys")
+        if out2.get("status") != out.get("status"):
+            bad.append("duplicate delivery changed the status")
+    return bad
+
+
+def main(argv):
+    rules_path, checks_path, k = argv[1], argv[2], int(argv[3])
+    spec = importlib.util.spec_from_file_location("rules_under_check", rules_path)
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+        handle = mod.handle
+    except Exception as exc:
+        print(json.dumps({"load_error": f"{type(exc).__name__}: {exc}"[:300], "cases": []}))
+        return
+    cases = json.load(open(checks_path))["cases"]
+    res = []
+    for case in cases:
+        runs = []
+        for _ in range(k if case.get("money") else 1):
+            try:
+                runs.append(evaluate(handle, case))
+            except Exception as exc:
+                runs.append([f"raised {type(exc).__name__}: {exc}"[:200]])
+        res.append({"id": case["id"], "rule": case.get("rule"), "money": bool(case.get("money")),
+                    "passes": [not r for r in runs], "failures": [m for r in runs for m in r][:5]})
+    print(json.dumps({"cases": res}))
+
+
+if __name__ == "__main__":
+    main(sys.argv)

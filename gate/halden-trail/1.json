@@ -1,0 +1,80 @@
+{
+ "checks": 42,
+ "failing_checks": [
+  "R2-day31-refund-request-gets-no-refund",
+  "R2-day60-boundary-exchange",
+  "R7-missing-part-15pct",
+  "sam-approval-approved-pays-once"
+ ],
+ "failing_rules": [
+  "R2",
+  "R7",
+  "sam.1.1"
+ ],
+ "failure_kinds": {
+  "R2": [
+   "a required service call was not made: payments_exchange",
+   "wrong outcome status"
+  ],
+  "R7": [
+   "a required service call was not made: payments_refund",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "sam.1.1": [
+   "a required service call was not made: payments_refund",
+   "a service call happened the wrong number of times: payments_refund"
+  ]
+ },
+ "failure_notes": {
+  "R2-day31-refund-request-gets-no-refund": [
+   "status 'handled' != 'deferred'",
+   "status 'handled' != 'deferred'"
+  ],
+  "R2-day60-boundary-exchange": [
+   "missing call payments_exchange {'line_id': 'L1', 'order_id': 'HT-1', 'sku': 'RJ-M'}"
+  ],
+  "R7-missing-part-15pct": [
+   "missing call payments_refund {'amount': 14500, 'line_id': 'L1', 'order_id': 'HT-1'}",
+   "summary lacks 'R7'"
+  ],
+  "sam-approval-approved-pays-once": [
+   "missing call payments_refund {'line_id': 'L1', 'order_id': 'HT-13'}",
+   "payments_refund called 0x, want 1x"
+  ]
+ },
+ "isolation": {
+  "builder_manifest": {
+   "backend": "cli",
+   "checks_visible": false,
+   "files": [
+    "mold.yaml",
+    "rules.py"
+   ],
+   "model": "claude-sonnet-5-5",
+   "prompt_has_checks": false,
+   "sha": {
+    "mold.yaml": "75e8b8f964c8",
+    "rules.py": "08677563b9dd"
+   }
+  },
+  "checks_path_in_builder_workdir": false
+ },
+ "k": 3,
+ "mold_sha": "75e8b8f964c8",
+ "money_checks": 38,
+ "money_flaky": [],
+ "mutation": {
+  "run": false
+ },
+ "passed": false,
+ "product": "halden-trail",
+ "reasons": [
+  "4 checks failed"
+ ],
+ "rules_sha": "08677563b9dd",
+ "secs": 0.14,
+ "ts": 1797527276.9562402,
+ "uncovered_rules": [],
+ "version": 1,
+ "weak_checks_only": false
+}
