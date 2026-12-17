@@ -38,7 +38,7 @@ RELEASE = {
     "type": "object",
     "properties": {
         "product_id": {"type": "string"},
-        "version": {"type": "integer"},
+        "version": {"type": "string"},
         "repo_url": {"type": "string"},
         "commit_sha": {"type": "string"},
         "notes": {"type": "string"},
@@ -50,7 +50,7 @@ TOOLS = [
     ("view", schema({}, []), []),
     ("ask_person", schema({"persona_id": "string", "question": "string"}, ["persona_id", "question"]), []),
     ("mark_build_complete", schema({"order_id": "string", "release": RELEASE}, ["order_id", "release"]), []),
-    ("report_change_live", schema({"order_id": "string", "version": "integer", "commit_sha": "string"}, ["order_id", "version", "commit_sha"]), []),
+    ("report_change_live", schema({"order_id": "string", "version": "string", "commit_sha": "string"}, ["order_id", "version", "commit_sha"]), []),
     ("helpdesk_get_ticket", schema({"ticket_id": "string"}, ["ticket_id"]), []),
     ("helpdesk_reply", schema({"ticket_id": "string", "body": "string", "idempotency_key": "string"}, ["ticket_id", "body", "idempotency_key"]), []),
     ("helpdesk_note", schema({"ticket_id": "string", "body": "string", "idempotency_key": "string"}, ["ticket_id", "body", "idempotency_key"]), []),
@@ -62,7 +62,7 @@ TOOLS = [
     ("payments_credit", schema({"order_id": "string", "line_id": "string", "amount": "number", "idempotency_key": "string"}, ["order_id", "line_id", "amount", "idempotency_key"]), []),
     ("payments_replacement", schema({"order_id": "string", "line_id": "string", "idempotency_key": "string"}, ["order_id", "line_id", "idempotency_key"]), []),
     ("payments_label", schema({"order_id": "string", "ticket_id": "string", "idempotency_key": "string", "free": "boolean"}, ["order_id", "ticket_id", "idempotency_key"]), []),
-    ("teamchat_request_approval", schema({"channel": "string", "amount": "number", "summary": "string", "idempotency_key": "string"}, ["channel", "amount", "summary", "idempotency_key"]), []),
+    ("teamchat_request_approval", schema({"channel": "string", "amount": {"type": "integer", "description": "Minor units."}, "subject": "string", "reason": "string", "idempotency_key": "string"}, ["channel", "amount", "subject", "reason", "idempotency_key"]), []),
 ]
 
 TICKETS = {
@@ -220,10 +220,10 @@ class SignatureAndBinding(unittest.TestCase):
         self.assertEqual(args["amount"], "43.43")
         nested, missing = bind_args(
             schema({"order_id": "string", "release": RELEASE}, ["order_id", "release"]),
-            {"order_id": "o", "release": {"product_id": "p", "version": 1, "repo_url": "https://example.test", "commit_sha": "abc"}},
+            {"order_id": "o", "release": {"product_id": "p", "version": "1.0.0", "repo_url": "https://example.test", "commit_sha": "abc"}},
         )
         self.assertEqual(missing, [])
-        self.assertEqual(nested["release"]["version"], 1)
+        self.assertEqual(nested["release"]["version"], "1.0.0")
 
 
 class LocalShift(unittest.TestCase):
@@ -279,7 +279,7 @@ class LocalShift(unittest.TestCase):
         jacket = self.deliver(port, "d-jacket", "ticket.created", "2025-12-14T10:00:00", {"ticket_id": "t-jacket"})
         self.assertEqual(jacket["status"], "handled")
         self.assertIn("172.00", jacket["summary"])
-        self.assertEqual(jacket["served_by_version"], 1)
+        self.assertEqual(jacket["served_by_version"], "1")
         self.assertEqual(self.refunds("refund:t-jacket:line-jacket"), [Decimal("172.00")])
         self.assertEqual(self.tokens("payments_refund"), {f"Bearer {APP}"})
         self.assertTrue(any("Halden Trail Support" in call["args"].get("body", "") for call in fake.calls if call["tool"] == "helpdesk_reply"))
@@ -320,7 +320,7 @@ class LocalShift(unittest.TestCase):
         self.wait_until(port, "change-1", "live")
         self.assertEqual(self.count("report_change_live"), 1)
         self.assertEqual(self.one("report_change_live")["token"], f"Bearer {FACTORY}")
-        self.assertEqual(self.one("report_change_live")["args"]["version"], 2)
+        self.assertEqual(self.one("report_change_live")["args"]["version"], "1.1.0")
 
         follow = self.deliver(port, "d-boots-yes", "ticket.created", "2025-12-20T13:00:00", {"ticket_id": "t-boots", "body": "I'll take the store credit."})
         self.assertEqual(follow["status"], "handled")
@@ -334,7 +334,7 @@ class LocalShift(unittest.TestCase):
 
         later = self.deliver(port, "d-jacket-b", "ticket.created", "2025-12-20T15:00:00", {"ticket_id": "t-jacket-b"})
         self.assertEqual(later["status"], "deferred")
-        self.assertEqual(later["served_by_version"], 2)
+        self.assertEqual(later["served_by_version"], "2")
         self.assertIn("172.00", later["summary"])
         self.assertEqual(self.refunds("refund:t-jacket-b:line-jacket"), [])
 

@@ -27,6 +27,7 @@ ALIASES = {
     "amount": ["amount", "refundamount", "creditamount", "value"],
     "idempotency_key": ["idempotencykey", "idempotency"],
     "body": ["body", "message", "text", "content", "reply", "note", "comment"],
+    "text": ["text", "body", "message", "content", "reply", "note", "comment"],
     "status": ["status"],
     "channel": ["channel", "channelid", "channelname"],
     "summary": ["summary", "reason", "description"],
@@ -127,7 +128,7 @@ def coerce(value, schema: dict):
     kind = _types(schema or {})
     key = norm((schema or {}).get("title") or "")
     desc = norm((schema or {}).get("description") or "")
-    if isinstance(value, Decimal) and ("cent" in key or "cent" in desc):
+    if isinstance(value, Decimal) and any(t in key or t in desc for t in ("cent", "minorunit")):
         return int((value * 100).to_integral_value())
     if kind == "string":
         if isinstance(value, Decimal):
@@ -181,6 +182,12 @@ def bind_args(schema: dict | None, logical: dict) -> tuple[dict, list[str]]:
         bound[name] = found
     missing.extend(name for name in required if name not in bound)
     return bound, missing
+
+
+def _tag_plain(value):
+    if isinstance(value, Decimal):
+        return str(value)
+    return str(value)
 
 
 def dumps(obj) -> bytes:
@@ -309,7 +316,27 @@ class World:
                     continue
                 raise WorldError(text, retryable, payload)
             self._record(tool, logical, True, "")
-            return unwrap(result)
+            value = unwrap(result)
+            self._sample(tool, args, value)
+            return value
+
+    def _sample(self, tool: str, args: dict, value):
+        """Keep the first few real responses per tool. They become fixtures for parsing tests."""
+        folder = os.environ.get("HALDEN_SAMPLES_DIR")
+        if not folder or tool in FACTORY_TOOLS - {"view"}:
+            return
+        try:
+            path = os.path.join(folder, f"{tool}.jsonl")
+            os.makedirs(folder, exist_ok=True)
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as seen:
+                    if sum(1 for _ in seen) >= 5:
+                        return
+            line = json.dumps({"args": args, "response": value}, default=_tag_plain)
+            with self._lock, open(path, "a", encoding="utf-8") as handle:
+                handle.write(scrub(line, self).replace("\n", " ") + "\n")
+        except Exception:
+            pass
 
     def _record(self, tool: str, logical: dict, ok: bool, error: str):
         bucket = getattr(self._local, "trace", None)

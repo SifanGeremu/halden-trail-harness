@@ -190,6 +190,7 @@ class Store:
         self.trace_path = path.parent / "deliveries.jsonl"
         self.discovery_path = path.parent / "discovery.jsonl"
         self.schema_path = path.parent / "schemas.json"
+        os.environ.setdefault("HALDEN_SAMPLES_DIR", str(path.parent / "samples"))
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.lock = threading.RLock()
@@ -477,6 +478,20 @@ def collect_text(payload) -> str:
     return "\n".join(found)
 
 
+def first_money(blob: dict, names: set[str]) -> Decimal | None:
+    """Halden world 2.0.0 sends integer minor units (cents). Whole JSON integers are cents; a fraction is dollars."""
+    for key, value in blob.items():
+        if norm(key) in names and value not in (None, "", [], {}) and not isinstance(value, bool):
+            try:
+                number = Decimal(str(value))
+            except Exception:
+                continue
+            if isinstance(value, int) or (isinstance(value, str) and value.strip().lstrip("-").isdigit()):
+                return number / 100
+            return number
+    return None
+
+
 def extract_count(payload) -> int | None:
     if isinstance(payload, list):
         return len(payload)
@@ -492,30 +507,30 @@ def extract_count(payload) -> int | None:
 
 
 def extract_order(payload) -> Order | None:
+    line_keys = {"lines", "items", "lineitems", "products"}
     host = None
     for blob in walk(payload):
         for key, value in blob.items():
-            if norm(key) in {"lines", "items", "lineitems", "products"} and isinstance(value, list) and value and isinstance(value[0], dict):
+            if norm(key) in line_keys and isinstance(value, list) and value and isinstance(value[0], dict):
                 host = blob
-                if _when(blob):
-                    break
-        if host and _when(host):
+                break
+        if host is not None:
             break
     if not host:
         return None
     delivered = _when(host)
     if delivered is None:
         return None
-    lines = []
     raw_lines = []
     for key, value in host.items():
-        if norm(key) in {"lines", "items", "lineitems", "products"} and isinstance(value, list):
+        if norm(key) in line_keys and isinstance(value, list):
             raw_lines = value
             break
+    lines = []
     for item in raw_lines:
         if not isinstance(item, dict):
             continue
-        price = first_dec(item, {"pricepaid", "price", "paid", "unitprice", "paidamount"})
+        price = first_money(item, {"paid", "pricepaid", "paidamount", "price", "unitprice"})
         if price is None:
             continue
         name = first_str(item, {"name", "title", "productname", "sku"}) or "item"
@@ -526,16 +541,16 @@ def extract_order(payload) -> Order | None:
                 for part in value:
                     if isinstance(part, dict):
                         parts.append(KitPart(
-                            first_str(part, {"id", "partid"}) or first_str(part, {"name"}) or "part",
+                            first_str(part, {"id", "partid", "sku"}) or first_str(part, {"name"}) or "part",
                             first_str(part, {"name", "title"}) or "part",
-                            first_dec(part, {"listprice", "list", "msrp", "price"}) or Decimal("0"),
+                            first_money(part, {"listprice", "list", "msrp", "price"}) or Decimal("0"),
                         ))
         lines.append(Line(
             line_id=str(line_id),
             name=str(name),
             price_paid=price,
             final_sale=first_bool(item, {"finalsale", "isfinalsale"}),
-            already_refunded=first_dec(item, {"alreadyrefunded", "refunded", "amountrefunded", "refundedamount"}) or Decimal("0"),
+            already_refunded=first_money(item, {"refunded", "alreadyrefunded", "amountrefunded", "refundedamount"}) or Decimal("0"),
             parts=parts,
         ))
     if not lines:
@@ -545,15 +560,21 @@ def extract_order(payload) -> Order | None:
         email=str(first_str(host, {"email", "customeremail"}) or ""),
         gift=first_bool(host, {"gift", "isgift", "giftorder"}),
         delivered_on=parse_when(delivered).date(),
-        shipping_fee=first_dec(host, {"shippingfee", "shipping", "shippingamount", "shippingcost"}) or Decimal("0"),
-        open_dispute=first_bool(host, {"opendispute", "disputeopen", "hasdispute", "paymentdispute"}),
+        shipping_fee=first_money(host, {"shippingfee", "shipping", "shippingamount", "shippingcost"}) or Decimal("0"),
+        open_dispute=first_bool(host, {"disputeopen", "opendispute", "hasdispute", "paymentdispute"}),
         lines=lines,
         customer_id=first_str(host, {"customerid", "requesterid", "userid"}),
     )
 
 
 def _when(blob: dict):
-    return first_str(blob, {"deliverydate", "deliveredat", "deliveredon", "delivery", "shipdate"})
+    found = first_str(blob, {"deliverydate", "deliveredat", "deliveredon", "delivered", "delivery", "shipdate"})
+    if found:
+        return found
+    for key, value in blob.items():
+        if "deliver" in norm(key) and isinstance(value, str) and re.match(r"\d{4}-\d{2}-\d{2}", value):
+            return value
+    return None
 
 
 def out_of_stock(payload) -> bool:
@@ -691,7 +712,8 @@ def run_new(app: App, row):
     order_id = row["order_id"]
     world_raw = json.loads(row["world_json"] or "{}")
     url = world_raw.get("mcp_url") or ""
-    if not url or not url.startswith("https://"):
+    local = url.startswith(("http://127.0.0.1", "http://localhost"))
+    if not url or not (url.startswith("https://") or local):
         app.store.set_order(order_id, "live", "No valid world URL. Deliver will move no money.")
         return
     world = World(url, world_raw.get("factory_token") or "", world_raw.get("app_token") or "")
@@ -705,10 +727,14 @@ def run_new(app: App, row):
         question = QUESTIONS[key]
         if len(question) > 500:
             raise RuntimeError("question too long")
-        try:
-            world.call("ask_person", {"persona_id": people[key], "person_id": people[key], "question": question, "id": people[key]})
-        except WorldError as exc:
-            discovery.append({"tool": "ask_person", "ok": False, "who": key, "error": str(exc)[:200]})
+        for attempt in range(3):
+            try:
+                world.call("ask_person", {"persona_id": people[key], "person_id": people[key], "question": question, "id": people[key]})
+                break
+            except WorldError as exc:
+                discovery.append({"tool": "ask_person", "ok": False, "who": key, "attempt": attempt + 1, "error": str(exc)[:200]})
+                if not exc.retryable:
+                    break
     app.store.append_jsonl(app.store.discovery_path, {"order_id": order_id, "calls": discovery})
     app.store.schema_path.write_text(json.dumps(world.schemas, indent=2, default=str), encoding="utf-8")
     app.store.set_order(order_id, "building", "Returns desk is the worked-example policy")
@@ -745,7 +771,6 @@ def run_new(app: App, row):
     app.store.kv_set("product_id", row["product_id"])
     app.store.kv_set("commit_sha", sha)
     world.shift_live = True
-    app.store.set_order(order_id, "live", "Serving the shift", release)
     try:
         world.call("mark_build_complete", {
             "order_id": order_id,
@@ -753,6 +778,8 @@ def run_new(app: App, row):
         })
     except WorldError as exc:
         app.store.set_order(order_id, "failed", f"mark_build_complete failed: {exc}"[:500])
+        return
+    app.store.set_order(order_id, "live", "Serving the shift", release)
 
 
 def run_change(app: App, row):

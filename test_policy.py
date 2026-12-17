@@ -332,3 +332,25 @@ class ChangeAndBoundaries(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WorldShapeTests(unittest.TestCase):
+    """Doc-shaped (cents) order. Synthetic until var/samples holds a real payments_get_order response."""
+
+    def test_cents_order_parses(self):
+        from door import extract_order
+        payload = {"order_id": "o-1", "email": "a@b.co", "gift": False, "dispute_open": False,
+                   "delivered_at": "2026-12-01", "shipping_fee": 800,
+                   "lines": [{"line_id": "L1", "name": "Jacket", "paid": 42000, "list_price": 42000,
+                              "final_sale": False, "refunded": 0, "remaining": 42000, "parts": []}]}
+        order = extract_order(payload)
+        self.assertIsNotNone(order)
+        self.assertEqual(order.lines[0].price_paid, Decimal("420"))
+        self.assertEqual(order.shipping_fee, Decimal("8"))
+
+    def test_minor_units_amount_binds_as_cents(self):
+        from world import bind_args
+        schema = {"properties": {"amount": {"type": "integer", "description": "Minor units."}}, "required": ["amount"]}
+        bound, missing = bind_args(schema, {"amount": Decimal("412.00")})
+        self.assertEqual(bound["amount"], 41200)
+        self.assertEqual(missing, [])
