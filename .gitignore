@@ -5,3 +5,5 @@ DOCS/
 .env
 presentation.html
 slides/
+checks_store/
+workdirs/

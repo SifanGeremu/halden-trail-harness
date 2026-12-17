@@ -657,6 +657,9 @@ class App:
         self._guard = threading.Lock()
 
     def install_v2(self, when: datetime):
+        switcher = getattr(self, "switcher", None)
+        if switcher is not None:
+            switcher(2)  # versioned runtime: v2 must be healthy before traffic moves; raises if not
         with self._guard:
             if self.change_at is None:
                 self.change_at = when
@@ -875,7 +878,8 @@ def tool_deliver(app: App, args: dict) -> dict:
             return envelope(request_id, "deferred", app.live_version, "Still working on the first delivery.")
     calls: list = []
     try:
-        result, meta = deliver_work(app, args, calls)
+        work = getattr(app, "dispatch", None) or deliver_work
+        result, meta = work(app, args, calls)
         app.store.finish(request_id, result)
         app.store.append_jsonl(app.store.trace_path, meta)
         return result
@@ -1653,6 +1657,12 @@ def main():
     if not state.is_absolute():
         state = ROOT / state
     app = App(secret, Store(state), repo_url())
+    if os.environ.get("HARNESS_VERSIONED") == "1":
+        from harness.traffic import attach_fleet, discover
+        catalog = {}
+        for root in (ROOT / "products", ROOT / "app_template" / "reference"):
+            catalog.update(discover(root))  # whatever products exist; none is special
+        attach_fleet(app, app.store, catalog, state)
 
     if relay_key:
         log.info("relay mode: %s", RELAY_URL)
