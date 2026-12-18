@@ -247,8 +247,9 @@ class World:
         with self._lock:
             if self._ready:
                 return
-            self._open_locked(self.factory_token)
-            listed = self._rpc("tools/list", {}, token=self.factory_token)
+            token = self.app_token if self.shift_live else self.factory_token
+            self._open_locked(token)
+            listed = self._rpc("tools/list", {}, token=token)
             tools = listed.get("tools") if isinstance(listed, dict) else []
             self.schemas = {}
             self.descriptions = {}
@@ -264,7 +265,7 @@ class World:
         self._rpc("initialize", {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "halden-trail", "version": "1"},
+            "clientInfo": {"name": "delivery-harness", "version": "1"},
         }, token=token)
         self._rpc("notifications/initialized", {}, notify=True, token=token)
         self._opened.add(token)
@@ -290,6 +291,14 @@ class World:
         else:
             args = {k: v for k, v in logical.items() if v is not None}
         return self._call_tool(tool, args, logical, token)
+
+    def call_exact(self, tool: str, args: dict):
+        """Generated code: the arguments go out as written. No aliasing, no coercion."""
+        self.discover()
+        token = self.token_for(tool)
+        with self._lock:
+            self._open_locked(token)
+        return self._call_tool(tool, dict(args), dict(args), token)
 
     def _call_tool(self, tool: str, args: dict, logical: dict, token: str):
         # Reads and money calls retry the same body. Money calls already carry the stored key.
@@ -334,7 +343,7 @@ class World:
                         return
             line = json.dumps({"args": args, "response": value}, default=_tag_plain)
             with self._lock, open(path, "a", encoding="utf-8") as handle:
-                handle.write(scrub(line, self).replace("\n", " ") + "\n")
+                handle.write(scrub(line, self, limit=None).replace("\n", " ") + "\n")
         except Exception:
             pass
 
@@ -378,7 +387,7 @@ class World:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
-            "User-Agent": "halden-trail",
+            "User-Agent": "delivery-harness",
         }
         if token:
             headers["Authorization"] = f"Bearer {token}"
@@ -386,6 +395,9 @@ class World:
             headers["Mcp-Session-Id"] = session
         request = urllib.request.Request(self._endpoint(), data=body, headers=headers, method="POST")
         timeout = float(os.environ.get("HALDEN_HTTP_TIMEOUT", "30"))
+        deadline = getattr(self._local, "deadline", None)
+        if deadline:
+            timeout = max(1.0, min(timeout, deadline - time.monotonic()))
         try:
             with self._opener.open(request, timeout=timeout) as response:
                 raw = response.read()
@@ -433,11 +445,11 @@ def unwrap(result):
     return result
 
 
-def scrub(text: str, world: World) -> str:
+def scrub(text: str, world: World, limit: int | None = 300) -> str:
     for token in (world.factory_token, world.app_token):
         if token:
             text = text.replace(token, "[token]")
-    return text[:300]
+    return text if limit is None else text[:limit]
 
 
 def _retryable_text(text: str) -> bool:

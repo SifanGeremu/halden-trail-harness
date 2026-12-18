@@ -117,8 +117,11 @@ class GateTests(Base):
         builder_prompts = [c[1] for c in self.llm.calls if "examiner" not in c[0]]
         self.assertIn("R1", builder_prompts[1])
         self.assertIn("a check failed:", builder_prompts[1])  # kinds of failure only: no case ids, no scenario values
+        self.assertIn("qty >= 10", builder_prompts[1])  # the retry patches its own previous code
+        import re
+        told = re.sub(r"```python.*?```", "", builder_prompts[1], flags=re.S)  # its own code is not a leak
         for secret in ("c-r1-10", "c-r2-11", "c-r2-50", "o1", "quantity"):
-            self.assertNotIn(secret, builder_prompts[1])
+            self.assertNotIn(secret, told)
             self.assertNotIn(secret, builder_prompts[0])
         fails = [r for r in self.ledger.rows("toy-shop") if r["stage"] == "evaluate"]
         self.assertEqual([r["outcome"] for r in fails], ["fail", "pass"])

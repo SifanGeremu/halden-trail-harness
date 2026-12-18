@@ -9,11 +9,11 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
-import re
 import sys
+from pathlib import Path
 
-READ_TOOL = re.compile(r"(^|_)(get|find|list|read|search|view|returns|fetch)(_|$)")
-
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from harness.safety import check_call, is_write  # noqa: E402
 
 class WorldFail(Exception):
     pass
@@ -22,7 +22,8 @@ class WorldFail(Exception):
 class FakeCtx:
     """Same surface as app_template.server.Ctx, backed by a scripted world."""
 
-    def __init__(self, world: dict):
+    def __init__(self, world: dict, schemas: dict | None = None, facts: dict | None = None):
+        self.schemas, self.facts = schemas or {}, facts
         self.world_script = copy.deepcopy(world)
         self.calls: list[dict] = []
         self._effects: dict = {}
@@ -36,9 +37,10 @@ class FakeCtx:
         return self
 
     def call(self, tool, args):
+        check_call(tool, args, self.schemas)  # what the live Ctx refuses, the gate refuses
         self.calls.append({"tool": tool, "args": copy.deepcopy(args)})
         if tool not in self.world_script:
-            if not READ_TOOL.search(tool):
+            if is_write(tool, self.schemas.get(tool)):
                 return {"ok": True, "status": "ok", "id": "auto-" + tool}  # an unscripted write succeeds
             raise WorldFail(f"read tool {tool} not scripted")
         resp = self.world_script[tool]
@@ -49,6 +51,11 @@ class FakeCtx:
         if isinstance(resp, dict) and "__error__" in resp:
             raise WorldFail(str(resp["__error__"]))
         return copy.deepcopy(resp)
+
+    def read_message(self, text, schema):
+        if self.facts is None:
+            return None
+        return {k: self.facts.get(k) for k in schema}
 
     def effect(self, key, fn):
         if key in self._effects:
@@ -82,8 +89,8 @@ def subset(want, got) -> bool:
     return want == got
 
 
-def evaluate(handle, case: dict) -> list[str]:
-    ctx = FakeCtx(case.get("world") or {})
+def evaluate(handle, case: dict, schemas: dict | None = None) -> list[str]:
+    ctx = FakeCtx(case.get("world") or {}, schemas, case.get("facts"))
     req = {"request_id": case.get("request_id", "chk-" + case["id"]), "kind": case["kind"],
            "virtual_now": case.get("virtual_now"), "payload": copy.deepcopy(case.get("payload") or {})}
     for i, st in enumerate(case.get("steps") or []):  # earlier deliveries in the same ctx
@@ -111,7 +118,7 @@ def evaluate(handle, case: dict) -> list[str]:
         if str(s).lower() not in text:
             bad.append(f"summary lacks {s!r}")
     for c in ctx.calls:
-        if not READ_TOOL.search(c["tool"]) and not (c["args"] or {}).get("idempotency_key"):
+        if is_write(c["tool"], ctx.schemas.get(c["tool"])) and not (c["args"] or {}).get("idempotency_key"):
             bad.append(f"{c['tool']} sent without idempotency_key")
     if exp.get("effects_once", case.get("money", False)):
         keys1 = {c["args"].get("idempotency_key") for c in ctx.calls if (c["args"] or {}).get("idempotency_key")}
@@ -135,13 +142,14 @@ def main(argv):
     except Exception as exc:
         print(json.dumps({"load_error": f"{type(exc).__name__}: {exc}"[:300], "cases": []}))
         return
-    cases = json.load(open(checks_path))["cases"]
+    doc = json.load(open(checks_path))
+    cases, schemas = doc["cases"], doc.get("schemas") or {}
     res = []
     for case in cases:
         runs = []
         for _ in range(k if case.get("money") else 1):
             try:
-                runs.append(evaluate(handle, case))
+                runs.append(evaluate(handle, case, schemas))
             except Exception as exc:
                 runs.append([f"raised {type(exc).__name__}: {exc}"[:200]])
         res.append({"id": case["id"], "rule": case.get("rule"), "money": bool(case.get("money")),

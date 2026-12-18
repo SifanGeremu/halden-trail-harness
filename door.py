@@ -1,6 +1,9 @@
-"""Factory contract v1 front door for the Halden Trail returns desk.
+"""Factory contract v1 front door.
 
-Sim Hours calls POST /mcp. A bad signature is rejected before any tool runs.
+An order is built by harness.orchestrator (discovery, mold, gate, deploy) for whatever client sends
+it. The hand-written Halden Trail desk below runs only with HARNESS_LEGACY_HALDEN=1.
+
+Sim Hours calls POST /mcp or the relay. A bad signature is rejected before any tool runs.
 """
 
 from __future__ import annotations
@@ -80,6 +83,14 @@ PROBE = {
     "mark_build_complete": {"order_id": "o", "release": {"product_id": "p", "version": "1.0.0", "repo_url": "https://example.test", "commit_sha": "abc1234", "notes": "n"}},
     "report_change_live": {"order_id": "o", "version": "1.1.0", "commit_sha": "abc1234"},
 }
+
+
+def legacy() -> bool:
+    return os.environ.get("HARNESS_LEGACY_HALDEN") == "1"
+
+
+def usable_world(url: str) -> bool:
+    return url.startswith(("https://", "http://127.0.0.1", "http://localhost"))
 
 
 def signature_ok(secret: str, header: str | None, body: bytes, now: float | None = None) -> bool:
@@ -240,6 +251,28 @@ class Store:
                 """
             )
             self.conn.commit()
+
+    def has_other_run(self, run_id: str) -> bool:
+        with self.lock:
+            return self.conn.execute("SELECT 1 FROM orders WHERE run_id IS NOT NULL AND run_id != ? LIMIT 1",
+                                     (run_id,)).fetchone() is not None
+
+    def archive_and_clear(self, name: str) -> Path:
+        """Keep the old run's records under var/archive/, then start from an empty state."""
+        with self.lock:
+            dest = self.path.parent / "archive" / f"{name}-{time.time_ns()}"
+            dest.mkdir(parents=True)
+            copy = sqlite3.connect(dest / self.path.name)
+            self.conn.backup(copy)
+            copy.close()
+            for item in (self.trace_path, self.discovery_path, self.schema_path, self.path.parent / "samples"):
+                if item.exists():
+                    item.rename(dest / item.name)
+            tables = [r[0] for r in self.conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+            for table in tables:
+                self.conn.execute(f'DELETE FROM "{table}"')
+            self.conn.commit()
+        return dest
 
     def kv_get(self, key: str, default: str | None = None) -> str | None:
         with self.lock:
@@ -655,6 +688,22 @@ class App:
         raw_change = store.kv_get("change_virtual_now")
         self.change_at = parse_when(raw_change) if raw_change else None
         self._guard = threading.Lock()
+        self.harness = None
+
+    def new_run(self, run_id: str):
+        """Nothing from an earlier run may reach this one: not its tokens, versions or ticket ids."""
+        old = self.store.kv_get("run_id")
+        if old == run_id or not (old or self.store.has_other_run(run_id)):
+            return
+        deployer = getattr(self, "deployer", None)
+        if deployer is not None:
+            deployer.stop_all()
+        stop_old_versions(self.store)
+        self.store.archive_and_clear(re.sub(r"[^A-Za-z0-9_-]", "-", old or "earlier")[:64])
+        with self._guard:
+            self.world, self.live_version, self.change_at = None, 1, None
+        for name in ("dispatch", "changeover", "switcher", "deployer"):
+            self.__dict__.pop(name, None)
 
     def install_v2(self, when: datetime):
         switcher = getattr(self, "switcher", None)
@@ -698,11 +747,33 @@ class App:
             return None
         raw = json.loads(row["world_json"])
         mcp_url = raw.get("mcp_url") or ""
-        if not mcp_url.startswith("https://"):
+        if not usable_world(mcp_url):
             return None
         world = World(mcp_url, raw.get("factory_token") or "", raw.get("app_token") or "")
         self.attach(world)
         return world
+
+
+def stop_old_versions(store: Store):
+    """Version processes left by an earlier door process. Only ones that really are our servers."""
+    try:
+        with store.lock:
+            pids = [r[0] for r in store.conn.execute("SELECT pid FROM versions WHERE pid IS NOT NULL").fetchall()]
+    except sqlite3.OperationalError:
+        return
+    for pid in pids:
+        try:
+            if b"app_template.server" in Path(f"/proc/{int(pid)}/cmdline").read_bytes():
+                os.kill(int(pid), 15)
+        except OSError:
+            pass
+
+
+def harness_of(app: App):
+    if app.harness is None:
+        from harness.orchestrator import Harness
+        app.harness = Harness(app)
+    return app.harness
 
 
 def run_order(app: App, order_id: str):
@@ -721,6 +792,8 @@ def run_order(app: App, order_id: str):
 
 
 def run_new(app: App, row):
+    if not legacy():
+        return harness_of(app).build(row["order_id"])
     order_id = row["order_id"]
     world_raw = json.loads(row["world_json"] or "{}")
     url = world_raw.get("mcp_url") or ""
@@ -821,6 +894,9 @@ def run_change(app: App, row):
     if changer is not None:
         return run_change_harness(app, row, changer)
     order_id = row["order_id"]
+    if not legacy():
+        app.store.set_order(order_id, "failed", "change not applied: no app built by this harness is live")
+        return
     app.store.set_order(order_id, "building", "Switching on the holiday policy")
     when = parse_when(row["virtual_now"]) if row["virtual_now"] else datetime.now(timezone.utc).replace(tzinfo=None)
     app.install_v2(when)
@@ -846,10 +922,10 @@ def run_change(app: App, row):
 def tool_describe(app: App) -> dict:
     return {
         "contract_version": "1",
-        "name": "Halden Trail Returns",
+        "name": "Halden Trail Returns" if legacy() else "Delivery Harness",
         "version": "1",
         "repo_url": app.repo,
-        "harnesses": ["halden-policy"],
+        "harnesses": ["halden-policy" if legacy() else "delivery-harness"],
         "models": [],
     }
 
@@ -859,7 +935,12 @@ def tool_submit(app: App, args: dict) -> dict:
     if not order_id:
         raise ValueError("order_id is required")
     kind = args.get("kind") or "new_product"
-    product_id = args.get("product_id") or (app.store.kv_get("product_id") if kind == "change" else None) or "halden-trail"
+    run_id = args.get("run_id")
+    if kind != "change" and run_id:
+        app.new_run(str(run_id))
+    client = re.sub(r"[^a-z0-9]+", "-", str(args.get("client_name") or "").lower()).strip("-")[:40]
+    product_id = (args.get("product_id") or (app.store.kv_get("product_id") if kind == "change" else None)
+                  or ("halden-trail" if legacy() else client or "client"))
     acceptance = {"accepted": True, "product_id": product_id, "message": "Accepted. Work continues in the background."}
     created, stored = app.store.create_order({
         "order_id": str(order_id),
@@ -872,6 +953,11 @@ def tool_submit(app: App, args: dict) -> dict:
         "accepted_json": store_json(acceptance),
     })
     if created:
+        if kind != "change":
+            if run_id:
+                app.store.kv_set("run_id", str(run_id))
+            if args.get("model_gateway"):
+                app.store.kv_set("model_gateway", store_json(args["model_gateway"]))
         threading.Thread(target=run_order, args=(app, str(order_id)), daemon=True).start()
     return stored
 
@@ -895,12 +981,22 @@ def tool_deliver(app: App, args: dict) -> dict:
     if not request_id:
         raise ValueError("request_id is required")
     request_id = str(request_id)
+    args = dict(args)
+    args.pop("_deadline", None)
+    sent_ms = args.pop("_sent_ms", None)
+    budget = float(os.environ.get("HARNESS_DELIVERY_BUDGET", "50"))
+    deadline = (float(sent_ms) / 1000 if sent_ms else time.time()) + budget  # from when it was sent
+    if getattr(app, "dispatch", None) is None and not legacy():
+        # no app is live (contract probe, or a delivery before the build finished): do nothing, store nothing
+        return envelope(request_id, "deferred", 0, "No app is live yet. Nothing was done.")
+    if not legacy():
+        args["_deadline"] = deadline
     mode, prior = app.store.claim(request_id)
     if mode == "done" and prior:
         prior["request_id"] = request_id
         return prior
     if mode == "wait":
-        waited = app.store.wait(request_id, 110)
+        waited = app.store.wait(request_id, max(0.0, min(110.0, deadline - time.time())))
         if waited:
             waited["request_id"] = request_id
             return waited
@@ -1383,8 +1479,8 @@ def handle_message(app: App, message: dict):
             return {"jsonrpc": "2.0", "id": call_id, "result": {
                 "protocolVersion": version,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "halden-trail", "version": "1"},
-                "instructions": "Factory contract v1 returns desk for Halden Trail.",
+                "serverInfo": {"name": "delivery-harness", "version": "1"},
+                "instructions": "Factory contract v1 delivery harness.",
             }}
         if method == "tools/list":
             return {"jsonrpc": "2.0", "id": call_id, "result": {"tools": TOOLS}}
@@ -1414,7 +1510,7 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def do_GET(self):
-        body = b"halden-trail front door\n"
+        body = b"delivery harness front door\n"
         self.send_response(200)
         self.send_header("Content-Type", "text/plain")
         self.send_header("Content-Length", str(len(body)))
@@ -1559,7 +1655,7 @@ def _relay_init(relay_key: str, session_holder: list):
         "params": {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "halden-trail", "version": "1"},
+            "clientInfo": {"name": "delivery-harness", "version": "1"},
         },
     }, timeout=10)
     # notifications/initialized has no id (notification, not a request)
@@ -1573,24 +1669,26 @@ def _handle_relay_webhook(app: App, item: dict):
     event_type = item.get("type") or ""
     data = item.get("data") or {}
     webhook_id = str(item.get("webhook_id") or item.get("message_id") or "")
-    if "approval" in event_type and "decided" in event_type:
-        pseudo_id = f"whook:{webhook_id}"
-        pseudo_args = {
-            "request_id": pseudo_id,
-            "kind": "approval.decided",
-            "virtual_now": item.get("timestamp"),
-            "payload": {
-                "event_id": webhook_id,
-                "approval_id": data.get("approval_id"),
-                "decision": data.get("decision"),
-                "amount": data.get("amount"),
-            },
-        }
-        try:
-            tool_deliver(app, pseudo_args)
-            log.info("relay webhook approval processed: %s", webhook_id)
-        except Exception:
-            log.exception("relay webhook approval failed")
+    approval = "approval" in event_type and "decided" in event_type
+    if legacy() and not approval:
+        return
+    if not event_type or getattr(app, "dispatch", None) is None and not legacy():
+        log.info("relay webhook ignored: %s", event_type)
+        return
+    # one id per approval decision, so a re-sent event matches even under a new webhook id
+    event_id = f"approval:{data['approval_id']}" if approval and data.get("approval_id") else webhook_id
+    args = {
+        "request_id": f"whook:{event_id}",
+        "product_id": app.store.kv_get("product_id"),
+        "kind": "approval.decided" if approval else event_type,
+        "virtual_now": item.get("timestamp"),
+        "payload": dict(data, event_id=event_id),
+    }
+    try:
+        tool_deliver(app, args)
+        log.info("relay webhook processed: %s %s", event_type, webhook_id)
+    except Exception:
+        log.exception("relay webhook failed: %s", event_type)
 
 
 def _relay_handle_item(relay_key: str, session_holder: list, app: App, item: dict):
@@ -1627,6 +1725,8 @@ def _relay_handle_item(relay_key: str, session_holder: list, app: App, item: dic
                     args = json.loads(args)
                 except json.JSONDecodeError:
                     args = {}
+            if tool_name == "deliver" and isinstance(args, dict) and item.get("sent_wall_ms"):
+                args = dict(args, _sent_ms=item["sent_wall_ms"])
             log.info("relay call tool=%s", tool_name)
             if tool_name:
                 try:
@@ -1663,11 +1763,15 @@ def relay_loop(relay_key: str, app: App):
     session_holder: list = [None]
     # Relay uses Bearer auth only — no MCP session init needed
 
+    pause = 0.0
     while True:
         try:
             result = _relay_tool(relay_key, session_holder, "endpoint_inbox_next", {"wait_s": 20}, timeout=45)
             if not isinstance(result, dict):
+                pause = min(pause * 2 or 0.5, 10.0)  # a failing poll must not spin past the rate limit
+                time.sleep(pause)
                 continue
+            pause = 0.0
             item = result.get("item")
             if item is None:
                 continue
@@ -1683,7 +1787,30 @@ def relay_loop(relay_key: str, app: App):
             time.sleep(3)
 
 
+def watch_resume(app: App, every: float = 2.0):
+    """Picks up the note left by `python3 -m harness.resume <order_id>`."""
+    while True:
+        order_id = app.store.kv_get("resume")
+        if order_id:
+            app.store.kv_set("resume", "")
+            threading.Thread(target=run_order, args=(app, order_id), daemon=True).start()
+        time.sleep(every)
+
+
+def publisher():
+    if not (os.environ.get("GITHUB_APP_ID") and os.environ.get("GITHUB_OWNER")):
+        return None
+    try:
+        from harness.repo import GitHubApp
+        return GitHubApp()
+    except Exception:
+        log.exception("GitHub publishing is off")
+        return None
+
+
 def main():
+    from harness.repo import load_env
+    load_env(str(ROOT / ".env"))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     relay_key = os.environ.get("SIMHOURS_RELAY_KEY")
     secret = os.environ.get("SIMHOURS_SECRET") or relay_key or ""
@@ -1697,6 +1824,14 @@ def main():
         for root in (ROOT / "products", ROOT / "app_template" / "reference"):
             catalog.update(discover(root))  # whatever products exist; none is special
         attach_fleet(app, app.store, catalog, state)
+    elif not legacy():
+        from harness.orchestrator import Harness
+        app.harness = Harness(app, publisher=publisher())
+        try:
+            app.harness.restore()
+        except Exception:
+            log.exception("could not restore the live app")
+        threading.Thread(target=watch_resume, args=(app,), daemon=True).start()
 
     if relay_key:
         log.info("relay mode: %s", RELAY_URL)

@@ -99,21 +99,28 @@ def _product(options):
     return combos or [[]]
 
 
-def _slim(schema: dict) -> dict:
-    """Parameter names, types and descriptions only: enough to call a tool, small enough to always fit."""
+def _slim(schema: dict, description: str = "") -> dict:
+    """Parameter names, types and descriptions: what is needed to call a tool."""
     props = {k: {"type": v.get("type"), **({"description": v["description"][:120]} if v.get("description") else {}),
                  **({"enum": v["enum"]} if v.get("enum") else {})} for k, v in (schema.get("properties") or {}).items()}
-    return {"params": props, "required": schema.get("required", [])}
+    out = {"params": props, "required": schema.get("required", [])}
+    if description:
+        out["does"] = description[:300]
+    return out
 
 
-def for_prompt(captured: dict, schemas: dict | None = None) -> dict:
-    """What builders and the examiner see. Captured responses come FIRST so no length limit can cut them;
-    `field_names_are_exact` is the instruction both models are held to."""
+def for_prompt(captured: dict, schemas: dict | None = None, descriptions: dict | None = None,
+               limit: int = 60000) -> dict:
+    """What builders and the examiner see. Captured responses come FIRST and are always complete JSON.
+    Keys starting with "_" are for the harness's own validation and are never put in a prompt."""
     out: dict = {}
     if captured and captured.get("responses"):
         out["captured_responses"] = {t: v[:2] for t, v in captured["responses"].items()}
+        if len(json.dumps(out, default=str)) > limit:
+            out["captured_responses"] = {t: v[:1] for t, v in captured["responses"].items()}
         out["note"] = "Use EXACTLY these field names and units in every service response and every read of one."
-    out["tools"] = {t: _slim(s) for t, s in (schemas or {}).items()}
+    out["tools"] = {t: _slim(s, (descriptions or {}).get(t, "")) for t, s in (schemas or {}).items()}
+    out["_schemas"] = schemas or {}
     return out
 
 

@@ -49,6 +49,15 @@ def ensure_schema(store) -> None:
         store.conn.commit()
 
 
+PASS_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "TZ", "HARNESS_VAR", "HARNESS_READER_URL", "HARNESS_READER_TOKEN")
+
+
+def child_env(**extra) -> dict:
+    """A version process runs generated code, so it gets no keys: an allow-list, not a block-list."""
+    env = {k: v for k, v in os.environ.items() if k in PASS_ENV or k.startswith("HALDEN_")}
+    return dict(env, PYTHONPATH=str(ROOT), **extra)
+
+
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -147,7 +156,7 @@ class Deployer:
             last = None
             for _ in range(3):  # a free port can be taken between probe and bind
                 port, token = _free_port(), secrets.token_hex(16)
-                env = dict(os.environ, HARNESS_VERSION_TOKEN=token, PYTHONPATH=str(ROOT))
+                env = child_env(HARNESS_VERSION_TOKEN=token)
                 proc = subprocess.Popen(
                     [self.python, "-m", "app_template.server", "--product", product, "--version", str(version),
                      "--rules", row["rules_path"], "--state", self.state_path, "--port", str(port)],

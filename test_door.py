@@ -1,5 +1,6 @@
 """Front door contract: signature, argument binding, and one local shift."""
 
+from unittest import mock
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
@@ -381,3 +382,13 @@ class LocalShift(unittest.TestCase):
 
     def server_calls(self):
         return self._fake.calls
+
+
+def setUpModule():
+    global _legacy  # these tests exercise the hand-written Halden desk
+    _legacy = mock.patch.dict(os.environ, {"HARNESS_LEGACY_HALDEN": "1"})
+    _legacy.start()
+
+
+def tearDownModule():
+    _legacy.stop()

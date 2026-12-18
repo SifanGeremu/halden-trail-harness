@@ -60,7 +60,7 @@ class Traffic:
             self.store.conn.commit()
         return self.pinned(ticket_id)  # type: ignore[return-value]
 
-    def route(self, kind: str, payload) -> tuple[int, str | None, bool]:
+    def route(self, kind: str, payload, event: bool = False) -> tuple[int, str | None, bool]:
         """-> (version, ticket_id, pinned_before)."""
         live = self.deployer.live(self.product)
         if live is None:
@@ -79,7 +79,7 @@ class Traffic:
         before = self.pinned(ticket_id)
         if before is not None:
             return before, ticket_id, True
-        if "approval" in kind:  # an approval never opens a ticket
+        if "approval" in kind or event:  # an approval or other webhook never opens a ticket
             return live, ticket_id, False
         return self.pin(ticket_id, live), ticket_id, False
 
@@ -99,7 +99,8 @@ class Traffic:
 
     def forward(self, app, args: dict, calls: list) -> tuple[dict, dict]:
         t0 = time.monotonic()
-        version, ticket_id, was_pinned = self.route(str(args.get("kind") or ""), args.get("payload"))
+        version, ticket_id, was_pinned = self.route(str(args.get("kind") or ""), args.get("payload"),
+                                                    str(args.get("request_id")).startswith("whook:"))
         tried, out, used, fallback = [], None, version, False
         order = [version]
         live = self.deployer.live(self.product)
@@ -108,6 +109,8 @@ class Traffic:
         for cand in order:
             for attempt in (0, 1):
                 budget = self.timeout - (time.monotonic() - t0)
+                if args.get("_deadline"):
+                    budget = min(budget, float(args["_deadline"]) - time.time())
                 if budget <= 0:
                     break
                 try:
@@ -159,6 +162,8 @@ class Fleet:
     def forward(self, app, args: dict, calls: list):
         pid = args.get("product_id")
         tr = self.by_product.get(str(pid)) if pid else None
+        if tr is None and pid:  # never hand one client's request to another client's app
+            raise TrafficError(f"unknown product_id {pid!r}")
         if tr is None:
             live = [t for t in self.by_product.values() if self.deployer.live(t.product) is not None]
             if len(live) != 1:

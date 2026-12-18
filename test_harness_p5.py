@@ -43,6 +43,8 @@ def fake(builder_code=GOOD2, revision=REVISION, fail_revision=False):
     def fn(system, prompt, model):
         if "revise" in system:
             return "no json here" if fail_revision else "```json\n" + json.dumps(revision) + "\n```"
+        if "FAITHFUL" in prompt:  # the carried-over boundary check for 10 units predates the change
+            return json.dumps({"verdicts": [{"id": "c-r1-10", "verdict": "wrong", "reason": "limit is now 5"}]})
         if "examiner" in system:
             return "```json\n" + json.dumps(checks_v2()) + "\n```"
         return "```python\n" + builder_code + "\n```"

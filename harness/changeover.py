@@ -64,7 +64,7 @@ def revise_prompt(mold: Mold, request_text: str, answers: list[dict] | None = No
 
 def revise_mold(mold: Mold, doc: dict, order_id: str, version: int) -> Mold:
     """Apply a model's JSON edits to the mold. Unknown ids are refused, so the model cannot rewrite by accident."""
-    by_id = {r.id: Rule(r.id, r.text, r.source, r.is_default, r.reason) for r in mold.rules}
+    by_id = {r.id: Rule(r.id, r.text, r.source, r.is_default, r.reason, r.type) for r in mold.rules}
     src = f"change:{order_id}"
     for ch in doc.get("changed") or []:
         rid, text = str(ch.get("id") or ""), str(ch.get("text") or "").strip()
@@ -73,7 +73,7 @@ def revise_mold(mold: Mold, doc: dict, order_id: str, version: int) -> Mold:
         if not text:
             raise ChangeError(f"change to {rid} has no text")
         if text != by_id[rid].text:
-            by_id[rid] = Rule(rid, text, src, False, "")
+            by_id[rid] = Rule(rid, text, src, False, "", by_id[rid].type)
     for ad in doc.get("added") or []:
         rid, text = str(ad.get("id") or "").strip(), str(ad.get("text") or "").strip()
         if not rid or not text or rid in by_id:
@@ -84,7 +84,8 @@ def revise_mold(mold: Mold, doc: dict, order_id: str, version: int) -> Mold:
             raise ChangeError(f"removal names a rule that does not exist: {rid!r}")
         del by_id[str(rid)]
     order = [r.id for r in mold.rules if r.id in by_id] + [i for i in by_id if i not in {r.id for r in mold.rules}]
-    return Mold(mold.product, version, [by_id[i] for i in order], list(mold.services), list(mold.kinds), list(mold.metrics))
+    return Mold(mold.product, version, [by_id[i] for i in order], list(mold.services), list(mold.kinds), list(mold.metrics),
+                list(mold.facts))
 
 
 class ChangeOver:
@@ -174,6 +175,19 @@ class ChangeOver:
                 time.sleep(min(2 ** attempt, 4))
         raise ChangeError(f"report_change_live failed: {err}")
 
+    def _patch_from(self, product: str, live: int, d: dict) -> dict:
+        """Patch the live code and write checks only for changed rules; unchanged rules keep theirs."""
+        row = self.deployer._row(product, live)
+        checks = self.pipeline.checks_store / product / f"v{live}" / "checks.json"
+        if not row or not Path(row["rules_path"]).exists() or not checks.exists():
+            return {}
+        touched = set(d["changed"]) | set(d["removed"])
+        keep = [c for c in json.loads(checks.read_text())["cases"] if c.get("rule") not in touched]
+        notes = [{"rule": r, "note": f"{kind} by the change order; apply it and keep everything else"}
+                 for kind in ("changed", "added", "removed") for r in d[kind]]
+        return {"previous": Path(row["rules_path"]).read_text(), "feedback": notes, "keep": keep,
+                "only": set(d["changed"]) | set(d["added"])}
+
     # -- the whole path ----------------------------------------------------
     def run(self, *, order_id: str, product: str, request_text: str, world=None, run_id: str | None = None,
             virtual_now=None) -> dict:
@@ -194,7 +208,7 @@ class ChangeOver:
         except ChangeError as exc:
             return {"ok": False, "stage": "analyse", "why": str(exc), "live": live_before}
         self.pipeline.run_id = run_id or self.pipeline.run_id
-        out = self.pipeline.run(new, self.samples)
+        out = self.pipeline.run(new, self.samples, **self._patch_from(product, live_before, d))
         if not out["ok"]:
             v = out.get("verdict") or {}
             return {"ok": False, "stage": "gate", "why": "; ".join(v.get("reasons") or ["build failed"])[:400],

@@ -85,3 +85,85 @@ class MemWorld(World):
 def _json(value) -> str:
     import json
     return json.dumps(value, default=str)
+
+
+class FakeSimHours:
+    """Sim Hours on 127.0.0.1 for rehearsals: MCP over HTTP, a practice copy and a live copy of the
+    client's services (each a MemWorld, so faults and idempotency behave as above), the people to
+    interview, and the release calls. Knows no client: everything comes from `client`:
+    {"people": [...], "answers": {id: str}, "policy": {page: text}, "tools": {name: inputSchema},
+     "responses": {name: value | callable(args)}}"""
+
+    FACTORY = ("view", "ask_person", "practice_reset", "mark_build_complete", "report_change_live")
+
+    def __init__(self, client: dict):
+        import json
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        self.client = client
+        self.practice, self.live = MemWorld(client["responses"]), MemWorld(client["responses"])
+        self.asked: list = []
+        self.releases: list = []
+        self.resets = 0
+        sim = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                msg = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
+                token = self.headers.get("Authorization", "").partition(" ")[2]
+                status, body = 200, {"jsonrpc": "2.0", "id": msg.get("id"), "result": {}}
+                if msg.get("method") == "tools/list":
+                    names = list(sim.client["tools"]) + list(sim.FACTORY) + ["policy_list", "policy_read"]
+                    schemas = dict(sim.client["tools"], policy_read={"type": "object", "required": ["page_id"],
+                                                                    "properties": {"page_id": {"type": "string"}}})
+                    body["result"] = {"tools": [{"name": n, "description": "", "inputSchema": schemas.get(n, {})}
+                                                for n in names]}
+                elif msg.get("method") == "tools/call":
+                    try:
+                        value = sim.tool(msg["params"]["name"], msg["params"].get("arguments") or {}, token)
+                        body["result"] = {"structuredContent": value, "content": [{"type": "text", "text": _json(value)}]}
+                    except WorldError as exc:
+                        status = 503 if exc.retryable else 400
+                    except Exception:  # bad arguments: refuse at once, as a real service would
+                        status = 400
+                raw = json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def log_message(self, *a):
+                pass
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.httpd.daemon_threads = True
+        self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}/mcp"
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def world(self) -> dict:
+        return {"mcp_url": self.url, "factory_token": "factory", "app_token": "app"}
+
+    def tool(self, name: str, args: dict, token: str):
+        c = self.client
+        if name == "view":
+            return {"personas": c["people"]}
+        if name == "ask_person":
+            self.asked.append(args)
+            return {"answer": c["answers"][args["persona_id"]]}
+        if name == "policy_list":
+            return {"pages": [{"page_id": p} for p in c["policy"]]}
+        if name == "policy_read":
+            return {"text": c["policy"][args["page_id"]]}
+        if name == "practice_reset":
+            self.resets += 1
+            self.practice = MemWorld(c["responses"])
+            return {"ok": True}
+        if name in ("mark_build_complete", "report_change_live"):
+            self.releases.append((name, args))
+            return {"ok": True}
+        copy = self.live if token == "app" else self.practice
+        return copy._rpc("tools/call", {"name": name, "arguments": args})["structuredContent"]
+
+    def close(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()

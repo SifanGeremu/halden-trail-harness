@@ -1,5 +1,6 @@
 """P6: hardening. Faults, duplicates and schedule jobs against the real Ctx, effect() and retry loop.
 No model and no network: the world is in memory (harness.faults.MemWorld)."""
+from unittest import mock
 import contextlib
 import io
 import os
@@ -122,6 +123,16 @@ class Rehearsal(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(run_main(["halden-trail"]), 0)  # plan only: runs nothing
             self.assertEqual(run_main(["halden-trail", "--paid"]), 2)  # refused: needs --yes-spend too
+
+
+def setUpModule():
+    global _legacy  # these tests exercise the hand-written Halden desk
+    _legacy = mock.patch.dict(os.environ, {"HARNESS_LEGACY_HALDEN": "1"})
+    _legacy.start()
+
+
+def tearDownModule():
+    _legacy.stop()
 
 
 if __name__ == "__main__":

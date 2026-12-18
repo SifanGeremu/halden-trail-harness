@@ -1,4 +1,6 @@
 """P3: versioned runtime, deploy, traffic routing, router. Real subprocesses, real HTTP."""
+from unittest import mock
+import os
 import hashlib
 import hmac
 import json
@@ -273,6 +275,16 @@ class RouterTests(unittest.TestCase):
             led.append("p", "implement", harness="h", model="m2", cost=0.2, secs=4, outcome="pass")
             e = r.effect("p", ch)
             self.assertEqual((e["cost_before"], e["cost_after"], e["pass_after"]), (1.0, 0.2, 1.0))
+
+
+def setUpModule():
+    global _legacy  # these tests exercise the hand-written Halden desk
+    _legacy = mock.patch.dict(os.environ, {"HARNESS_LEGACY_HALDEN": "1"})
+    _legacy.start()
+
+
+def tearDownModule():
+    _legacy.stop()
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from harness.contract import CHECK_FORMAT
 from harness.mold import Mold
+from harness.safety import problems
 
 SYSTEM = ("You are an independent examiner. You have never seen the implementation. "
           "You write checks from the client's rules only, to catch wrong money, missed approvals and missed hand-offs.")
@@ -22,6 +23,33 @@ def _json(text: str):
 
 
 STATUSES = {"handled", "deferred", "rejected"}
+
+
+def _paths(x, prefix="") -> set:
+    if isinstance(x, dict):
+        if "__error__" in x:
+            return set()
+        if "__by__" in x:
+            return set().union(set(), *(_paths(v, prefix) for k, v in x.items() if k != "__by__"))
+        return {prefix + k for k in x} | set().union(set(), *(_paths(v, f"{prefix}{k}.") for k, v in x.items()))
+    if isinstance(x, list):
+        return set().union(set(), *(_paths(v, prefix) for v in x))
+    return set()
+
+
+def invented(case: dict, captured: dict, schemas: dict) -> list[str]:
+    """Fields and arguments a check uses that the real service does not have."""
+    bad = []
+    for tool, scripted in (case.get("world") or {}).items():
+        real = set().union(set(), *(_paths(r["response"]) for r in (captured or {}).get(tool, [])))
+        if real:
+            bad += [f"{tool} response field {p}" for p in sorted(_paths(scripted) - real)]
+    for call in (case.get("expect") or {}).get("calls") or []:
+        tool, args = call.get("tool"), call.get("args") or {}
+        if tool in (schemas or {}):
+            partial = dict(schemas[tool] or {}, required=[])
+            bad += problems(tool, args, partial)
+    return bad
 
 
 def valid_case(c, tools: set | None = None) -> bool:
@@ -41,48 +69,103 @@ def valid_case(c, tools: set | None = None) -> bool:
     return True
 
 
+def prompt_view(samples: dict) -> dict:
+    return {k: v for k, v in samples.items() if not k.startswith("_")}
+
+
 class Examiner:
     def __init__(self, llm, model: str, store: str | Path = "checks_store"):
         self.llm, self.model, self.store = llm, model, Path(store)
+        self.tools, self.facts = None, []
 
     def path(self, product: str, version: int) -> Path:
         return self.store / product / f"v{version}" / "checks.json"
 
-    def write(self, mold: Mold, builder_model: str, *, rounds: int = 3, samples: dict | None = None) -> dict:
+    def _accept(self, got: list, samples: dict | None) -> list:
+        s = samples or {}
+        names = {f["name"] for f in self.facts}
+        return [c for c in got if valid_case(c, self.tools)
+                and not invented(c, (s.get("captured_responses") or {}), s.get("_schemas") or {})
+                and set(c.get("facts") or {}) <= names]
+
+    def write(self, mold: Mold, builder_model: str, *, rounds: int = 3, samples: dict | None = None,
+              only: set | None = None, keep: list | None = None) -> dict:
+        """only: write for these rules (default: every decision rule). keep: cases carried over unchanged."""
         if self.model == builder_model:
             raise ValueError("examiner and builder must use different models")
         self.tools = set((samples or {}).get("tools") or [])
-        cases: list[dict] = []
+        self.facts = mold.facts
+        cases: list[dict] = list(keep or [])
         tokens = 0
         cost = 0.0
-        want = [r for r in mold.rules]
+        want = [r for r in mold.rules if r.type == "decision" and (only is None or r.id in only)]
         for _ in range(rounds):
-            have = {c.get("rule") for c in cases}
+            have = {c.get("rule") for c in cases if not (only is not None and c in (keep or []) and c.get("rule") in only)}
             todo = [r for r in want if r.id not in have]
             if not todo:
                 break
-            prompt = ("Client rules (the mold):\n" + "\n".join(f"- {r.id}: {r.text}" + (" [DEFAULT: nobody stated this]" if r.is_default else "")
-                                                                for r in todo)
-                      + ("\n\nREAL service responses and tool parameters from the practice services. Every `world` response you write MUST use exactly these field names and units, and every asserted call arg must be a real parameter:\n" + json.dumps(samples)[:20000] if samples else "")
+            for batch in (todo[i:i + 8] for i in range(0, len(todo), 8)):  # a reply for every rule at once gets cut off
+                tk, ct = self._batch(mold, batch, samples, cases, only)
+                tokens, cost = tokens + tk, cost + ct
+        return self.save(mold, cases, samples, tokens, cost)
+
+    def _batch(self, mold, batch, samples, cases, only):
+            prompt = ("Client rules (all of them):\n" + "\n".join(f"- {r.id}: {r.text}" for r in mold.rules)
+                      + "\n\nWrite cases for THESE rules only:\n"
+                      + "\n".join(f"- {r.id}: {r.text}" + (" [DEFAULT: nobody stated this]" if r.is_default else "") for r in batch)
+                      + ("\n\nFACTS: " + json.dumps(mold.facts) if mold.facts else "")
+                      + ("\n\nREAL service responses and tool parameters from the practice services. Every `world` response you write MUST use exactly these field names and units, and every asserted call arg must be a real parameter:\n"
+                         + json.dumps(prompt_view(samples)) if samples else "")
                       + "\n\n" + CHECK_FORMAT)
             rep = self.llm.complete(SYSTEM, prompt, self.model)
-            tokens += rep.tokens
-            cost += rep.cost
             try:
-                got = [c for c in _json(rep.text).get("cases", []) if valid_case(c, self.tools)]
+                got = self._accept(_json(rep.text).get("cases", []), samples)
             except ValueError:
                 got = []
             seen = {c["id"] for c in cases}
-            cases += [c for c in got if c["id"] not in seen]
+            for c in got:
+                if only is not None and c.get("rule") not in only:
+                    continue
+                if c["id"] in seen:
+                    c = dict(c, id=f"v{mold.version}-{c['id']}")
+                if c["id"] not in seen:
+                    seen.add(c["id"])
+                    cases.append(c)
+            return rep.tokens, rep.cost
+
+    def save(self, mold: Mold, cases: list, samples: dict | None, tokens: int = 0, cost: float = 0.0,
+             disputed: list | None = None) -> dict:
         p = self.path(mold.product, mold.version)
         p.parent.mkdir(parents=True, exist_ok=True)
-        body = json.dumps({"product": mold.product, "mold_sha": mold.sha(), "model": self.model, "cases": cases}, indent=1, sort_keys=True)
+        doc = {"product": mold.product, "mold_sha": mold.sha(), "model": self.model, "cases": cases,
+               "schemas": (samples or {}).get("_schemas") or {}}
+        if disputed:
+            doc["disputed"] = disputed
+        body = json.dumps(doc, indent=1, sort_keys=True)
         p.write_text(body)
+        return self.info(mold, tokens, cost)
+
+    def info(self, mold: Mold, tokens: int = 0, cost: float = 0.0) -> dict:
+        p = self.path(mold.product, mold.version)
+        body = p.read_text()
+        cases = json.loads(body)["cases"]
         covered = {c.get("rule") for c in cases}
         return {"path": str(p), "sha": hashlib.sha256(body.encode()).hexdigest()[:12], "cases": len(cases),
                 "money_cases": sum(bool(c.get("money")) for c in cases),
-                "uncovered": [r.id for r in mold.rules if r.id not in covered],
+                "uncovered": [r.id for r in mold.rules if r.type == "decision" and r.id not in covered],
                 "tokens": tokens, "cost": cost}
+
+    def replace_missing(self, mold: Mold, builder_model: str, samples: dict | None) -> dict | None:
+        """A review removed a rule's last check: write a replacement, keeping the record of the dispute."""
+        doc = json.loads(self.path(mold.product, mold.version).read_text())
+        gone = set(self.info(mold)["uncovered"])
+        if not gone:
+            return None
+        info = self.write(mold, builder_model, samples=samples, only=gone, keep=doc["cases"], rounds=2)
+        new = json.loads(Path(info["path"]).read_text())
+        new["disputed"] = doc.get("disputed", [])
+        Path(info["path"]).write_text(json.dumps(new, indent=1, sort_keys=True))
+        return info
 
     def strengthen(self, mold: Mold, survivors: list[dict]) -> int:
         """A planted bug got through. Ask for sharper checks, telling the examiner only the kind of bug
@@ -97,7 +180,8 @@ class Examiner:
                   + CHECK_FORMAT)
         rep = self.llm.complete(SYSTEM, prompt, self.model)
         try:
-            got = [c for c in _json(rep.text).get("cases", []) if valid_case(c, getattr(self, "tools", None))]
+            self.tools, self.facts = getattr(self, "tools", None), mold.facts
+            got = [c for c in _json(rep.text).get("cases", []) if valid_case(c, self.tools)]
         except ValueError:
             got = []
         seen = {c["id"] for c in doc["cases"]}

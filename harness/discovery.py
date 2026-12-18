@@ -1,8 +1,8 @@
 """Discovery: read the world, ask its people, log every exchange.
 
 `world` is anything with .call(tool, args) (world.World or a test fake).
-`model` is an optional callable(prompt:str)->str used only to word follow-ups;
-without it, follow-ups come from fixed templates, so runs stay reproducible.
+`model` is an optional callable(prompt, system)->str used once, to plan the questions.
+Follow-ups always come from fixed templates.
 """
 from __future__ import annotations
 
@@ -48,6 +48,15 @@ ROLE_WORDS = {
     "rules": ("support", "lead", "returns", "rule", "policy", "agent", "service"),
     "systems": ("it", "systems", "engineer", "tech", "retry", "error", "devops"),
 }
+# every person is asked these, whatever their title
+CORE = [
+    "Which decisions in this work are yours? State each rule with its exact limits, numbers and exceptions.",
+    "What would a newcomer get wrong here?",
+    "What work is not a customer message: scheduled jobs, reports, approvals, events from other systems?",
+    "What must always go to a person, and what must never happen?",
+]
+PLAN_SYSTEM = ("You plan interview questions for building an automation for a client you have never seen. "
+               "Ask only about this client's work, in this client's words.")
 HEDGE = re.compile(r"\b(it depends|depends|usually|normally|generally|sometimes|unless|except|"
                    r"typically|mostly|in most cases|case by case|not always)\b", re.I)
 NUMBER = re.compile(r"\d")
@@ -97,7 +106,9 @@ def parse_view(view) -> dict:
 
 def role_of(p: dict) -> str:
     text = f"{p['role']} {p['about']} {p['name']}".lower()
-    scores = {r: sum(w in text for w in ws) for r, ws in ROLE_WORDS.items()}
+    # words are matched at a word start ("it" only as a whole word), so "kitchen" is not IT
+    scores = {r: sum(bool(re.search(r"\b" + re.escape(w) + (r"\b" if w == "it" else ""), text)) for w in ws)
+              for r, ws in ROLE_WORDS.items()}
     best = max(scores, key=scores.get)
     return best if scores[best] else "rules"
 
@@ -157,15 +168,6 @@ class Discovery:
             kind = "exception"
         else:
             return None
-        if self.model:
-            try:
-                q = self.model(f"Question asked: {question}\nAnswer: {answer}\n"
-                               f"Write ONE short follow-up (<=300 chars) that pins down the "
-                               f"{kind} with concrete cases and numbers. Output only the question.")
-                if q and q.strip():
-                    return q.strip()[:MAX_Q]
-            except Exception:
-                pass
         m = HEDGE.search(answer)
         return (f"You said \"{m.group(0)}\". Please give the exact cases and numbers: "
                 f"when does it apply, and when does it not?")[:MAX_Q]
@@ -193,30 +195,56 @@ class Discovery:
             self._log({"kind": "policy", "page_id": pid, "text": body})
         return pages
 
-    def run(self) -> dict:
-        """Full discovery. Returns {view, personas, qa, policy}; every exchange is logged."""
+    def plan(self, parsed: dict, policy: list, request_text: str, tools: dict) -> dict:
+        """One model call: questions for each person, from the request, people, policy and tool list."""
+        if not self.model:
+            return {}
+        prompt = ("Client request:\n" + (request_text or "(none)")
+                  + "\n\nPeople:\n" + json.dumps(parsed["personas"])
+                  + "\n\nPolicy pages:\n" + json.dumps(policy)[:8000]
+                  + "\n\nService tools:\n" + json.dumps(tools)[:6000]
+                  + "\n\nWrite up to 8 specific questions per person, most important first, each under 300 "
+                    "characters and naming its topic. Output ONLY JSON: {\"questions\": {\"<person id>\": [\"...\"]}}")
+        try:
+            found = re.search(r"\{.*\}", self.model(prompt, PLAN_SYSTEM), re.S)
+            got = json.loads(found.group()).get("questions") or {}
+            return {k: [q for q in v if isinstance(q, str)][:8] for k, v in got.items()}
+        except Exception as exc:
+            self._log({"kind": "error", "tool": "plan", "error": str(exc)[:200]})
+            return {}
+
+    def run(self, request_text: str = "", tools: dict | None = None) -> dict:
+        """Full discovery. Returns {view, personas, qa, policy, request_text}; every exchange is logged."""
         view = self.world.call("view", {})
         parsed = parse_view(view)
         self._log({"kind": "view", "personas": [p["id"] for p in parsed["personas"]],
                    "suggested_questions": parsed["suggested_questions"]})
         policy = self.read_policy()
-        qa = []
+        planned = self.plan(parsed, policy, request_text, tools or {})
+        queues = {}
         for p in parsed["personas"]:
             role = role_of(p)
-            qs = [(q, "suggested") for q in p["suggested"]] + [(q, role) for q in TOPICS[role]]
-            qs = [(q, t) for i, (q, t) in enumerate(qs) if q not in [x[0] for x in qs[:i]]]
-            for q, topic in qs:
-                ans = self.ask(p["id"], q, topic=topic)
+            topic = planned.get(p["id"]) or TOPICS[role]
+            qs = ([(q, "suggested") for q in p["suggested"]] + [(q, "core") for q in CORE[:1]]
+                  + [(q, role) for q in topic[:2]] + [(q, "core") for q in CORE[1:]] + [(q, role) for q in topic[2:]])
+            queues[p["id"]] = list({q: (q, t) for q, t in qs}.values())
+        qa = []
+        while any(queues.values()) and self.left() > self.reserve:
+            for pid, queue in queues.items():  # one each per round, so the limit never starves the last person
+                if not queue or self.left() <= self.reserve:
+                    continue
+                q, topic = queue.pop(0)
+                ans = self.ask(pid, q, topic=topic)
                 if ans is None:
                     continue
-                qa.append({"persona": p["id"], "topic": topic, "question": q, "answer": ans})
-                fq = self.follow_up(p["id"], q, ans)
+                qa.append({"persona": pid, "topic": topic, "question": q, "answer": ans})
+                fq = self.follow_up(pid, q, ans)
                 if fq:
-                    fa = self.ask(p["id"], fq, topic="follow-up")
+                    fa = self.ask(pid, fq, topic="follow-up")
                     if fa is not None:
-                        qa.append({"persona": p["id"], "topic": "follow-up",
-                                   "question": fq, "answer": fa})
-        return {"view": view, "personas": parsed["personas"], "qa": qa, "policy": policy}
+                        qa.append({"persona": pid, "topic": "follow-up", "question": fq, "answer": fa})
+        return {"view": view, "personas": parsed["personas"], "qa": qa, "policy": policy,
+                "request_text": request_text}
 
 
 def _answer_text(x) -> str:

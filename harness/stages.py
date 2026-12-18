@@ -2,8 +2,10 @@
 Every stage writes a ledger row. Feedback to the builder names failing rules, never check contents."""
 from __future__ import annotations
 
+import json
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from harness.builder import Builder
@@ -27,7 +29,10 @@ class Pipeline:
                                   secs=time.time() - t0, outcome=outcome, commit=commit,
                                   run_id=self.run_id, issue=self.issue)
 
-    def run(self, mold: Mold, samples: dict | None = None) -> dict:
+    def run(self, mold: Mold, samples: dict | None = None, *, previous: str | None = None,
+            feedback: list | None = None, keep: list | None = None, only: set | None = None,
+            reuse_checks: bool = False) -> dict:
+        """previous/feedback: patch existing code. keep/only: carry checks over and write just the changed ones."""
         t0 = time.time()
         if not mold.rules:
             self._row(mold, "analyse", "harness", "none", t0, "fail")
@@ -37,18 +42,55 @@ class Pipeline:
         self._row(mold, "plan", "harness", "none", t0, "pass")  # one handler per rule; deterministic plan
         bh, bm = self.router.route("implement")
         eh, em = self.router.route("examine", builder_model=bm)
-        t0 = time.time()
         ex = Examiner(self.llm_for(eh, em), em, self.checks_store)
-        info = ex.write(mold, bm, samples=samples)
-        self._row(mold, "examine", eh, em, t0, "pass" if not info["uncovered"] else "partial", info["tokens"], info["cost"])
         builder = Builder(self.llm_for(bh, bm), bm, self.workroot)
-        feedback, verdict, always_failing, b = None, None, None, None
+
+        def examine():
+            t = time.time()
+            path = ex.path(mold.product, mold.version)
+            if reuse_checks and path.exists() and json.loads(path.read_text()).get("mold_sha") == mold.sha():
+                ex.tools, ex.facts = set((samples or {}).get("tools") or []), mold.facts
+                return ex.info(mold), t
+            return ex.write(mold, bm, samples=samples, keep=keep, only=only), t
+
+        def implement(prev, fb):
+            t = time.time()
+            return builder.build(mold, samples=samples, feedback=fb, previous=prev), t
+
+        with ThreadPoolExecutor(2) as pool:  # the two never see each other's work, so they run at once
+            checks, built = pool.submit(examine), pool.submit(implement, previous, feedback)
+            info, t0 = checks.result()
+            first = built.result()
+        self._row(mold, "examine", eh, em, t0, "pass" if not info["uncovered"] else "partial", info["tokens"], info["cost"])
+        kept = {c["id"] for c in keep or []}
+        verdict, always_failing, b = None, None, None
+
+        def gate():
+            return self.gate.run(mold, b["rules_path"], info["path"], manifest=b["manifest"])
+
+        def review(ids):
+            t = time.time()  # a check no build could satisfy may be the wrong one: the examiner reviews it
+            dropped = ex.review(mold, sorted(ids))
+            tk, ct = getattr(ex, "last_cost", (0, 0.0))
+            self._row(mold, "review", eh, em, t, "pass" if dropped else "none", tk, ct)
+            if dropped:
+                t = time.time()
+                again = ex.replace_missing(mold, bm, samples)
+                if again:
+                    self._row(mold, "examine", eh, em, t, "pass" if not again["uncovered"] else "partial",
+                              again["tokens"], again["cost"])
+            return dropped
+
         for attempt in range(1, self.max_attempts + 1):
-            t0 = time.time()
-            b = builder.build(mold, samples=samples, feedback=feedback)
+            b, t0 = first if attempt == 1 else implement(Path(b["rules_path"]).read_text(), feedback)
             self._row(mold, "implement", bh, bm, t0, "fail" if b["problems"] else "pass", b["tokens"], b["cost"])
             t0 = time.time()
-            verdict = self.gate.run(mold, b["rules_path"], info["path"], manifest=b["manifest"])
+            verdict = gate()
+            if not verdict["passed"] and kept and set(verdict["failing_checks"]) & kept:
+                stale = set(verdict["failing_checks"]) & kept  # a carried-over check may predate the change
+                kept = set()
+                if review(stale):
+                    verdict = gate()
             for _ in range(self.max_strengthen):
                 if verdict["passed"] or not verdict.get("weak_checks_only"):
                     break
@@ -58,7 +100,7 @@ class Pipeline:
                 self._row(mold, "examine", eh, em, t1, "pass" if added else "fail", tk, ct)
                 if not added:
                     break
-                verdict = self.gate.run(mold, b["rules_path"], info["path"], manifest=b["manifest"])
+                verdict = gate()
             self._row(mold, "evaluate", "gate", "none", t0, "pass" if verdict["passed"] else "fail")
             if verdict["passed"]:
                 return self._release(mold, b, verdict, attempt)
@@ -68,16 +110,13 @@ class Pipeline:
             feedback = [{"rule": r, "note": "a check failed: " + "; ".join(kinds.get(r, ["unspecified"]))} for r in verdict["failing_rules"]] or \
                        [{"rule": "-", "note": "; ".join(verdict["reasons"])[:300]}]
         if always_failing and self.max_attempts >= 2 and b is not None:
-            t1 = time.time()  # a check no build could satisfy may be the wrong one: the examiner reviews it
-            dropped = ex.review(mold, sorted(always_failing))
-            tk, ct = getattr(ex, "last_cost", (0, 0.0))
-            self._row(mold, "review", eh, em, t1, "pass" if dropped else "none", tk, ct)
-            if dropped:
-                verdict = self.gate.run(mold, b["rules_path"], info["path"], manifest=b["manifest"])
+            if review(always_failing):
+                verdict = gate()
                 self._row(mold, "evaluate", "gate", "none", time.time(), "pass" if verdict["passed"] else "fail")
                 if verdict["passed"]:
                     return self._release(mold, b, verdict, self.max_attempts)
-        return {"ok": False, "attempts": self.max_attempts, "verdict": verdict}
+        return {"ok": False, "attempts": self.max_attempts, "verdict": verdict, "feedback": feedback,
+                "rules_path": b["rules_path"] if b else None}
 
     def _release(self, mold, b, verdict, attempt):
         dest = self.products / mold.product / f"v{mold.version}"
