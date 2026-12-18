@@ -13,16 +13,22 @@ Return {"status": "handled"|"deferred"|"rejected", "summary": str, "rules": [rul
     handled  = the request was fully dealt with, INCLUDING a polite decline, a hand-off to a person that was
                recorded, or a duplicate/merged/no-op delivery.
     deferred = work is paused on someone else: waiting for an approval, or for the customer to answer
-               (e.g. asked for a missing order number), or a service error you will be re-sent after.
+               (e.g. asked for a missing identifier), or a service error you will be re-sent after.
     rejected = the delivery itself is unusable (malformed, no id at all). Never use it for a customer decision.
 
 ctx gives you ONLY these (no other I/O exists):
   ctx.call(tool, args_dict)     call a client service tool; may raise on 5xx/timeouts
   ctx.effect(key, fn)           run fn() once per key, ever; returns (result, fresh). Use it for every
-                                call that changes anything, with a stable key such as "refund:<ticket>:<line>"
+                                call that changes anything, with a stable key such as "<action>:<request id>:<item>"
   ctx.event_seen(id) / ctx.event_done(id, result)   dedupe of events that can arrive twice
   ctx.link_approval(approval_id, entity_id)         call when you request an approval
   ctx.get(key, default) / ctx.put(key, value)       small JSON state you need between deliveries
+
+What a delivery carries: payload holds IDS ONLY (the request id, an approval id, a decision). Every fact about
+the requester's situation exists only in the request text/records returned by the service read tools. Read
+the facts from there and match phrasing generously (synonyms, abbreviations, ids and codes quoted in prose). Never read
+extra fact fields from payload: they are not there. An approval.decided delivery arrives later in the SAME
+ctx as the ticket delivery that asked for it; keep what you need with ctx.put and finish the work there.
 
 Hard rules:
   * Money is INTEGER minor units (cents) everywhere. Never floats. Convert only for display text.
@@ -46,15 +52,18 @@ Output ONLY JSON: {"cases": [ case, ... ]}, each case:
            | {"__error__": "503"}},
  "expect": {"status": "...", "calls": [{"tool": "...", "args": {subset}}], "no_calls": ["tool"],
             "call_counts": {"tool": 1}, "summary_contains": ["R1"], "effects_once": true}}
+A case may add "steps": [{"kind": "ticket.created", "payload": {...}, "virtual_now": "..."}] run IN ORDER in the
+same ctx BEFORE the main delivery (e.g. the ticket that asks for an approval, then an approval.decided case
+whose "expect" covers only the main delivery's effects). Never assume saved state without a step that creates it.
 "status" is the handle() status: ONLY handled, deferred or rejected (a ticket that was finished is "handled";
 waiting for an approval or a customer is "deferred"). Use only tool names and argument names that exist in the
-service schemas you are given; put anything about ticket state in the calls you expect (e.g. helpdesk_set_status).
+service schemas you are given; put anything about request state in the calls you expect (e.g. a set-status call).
 Assert only what the rules force: amounts paid, whether an approval is requested, hand-offs, calls that must NOT
 happen, and the rule ids named. Do NOT assert incidental calls (labels, notes, reply wording, exact status calls)
 unless a rule states them. Never invent field names: use the captured ones.
 summary_contains may only name a numbered client rule that FIRES in that case (never in a "must not fire" case,
 never rule ids that look like R-less labels such as "rosa.1.1"). When a rule says money goes to a person for
 approval, the amount asserted is the amount that would be paid; do not guess amounts the rules do not determine.
-Rules: money in integer cents; boundary values (exactly at a limit, day 30 vs 31) get their own cases;
+Rules: money in integer cents; boundary values (exactly at a limit, one below, one above; day counts at each window edge) get their own cases;
 every mold rule needs at least one case; also include cases where the rule must NOT fire.
 """

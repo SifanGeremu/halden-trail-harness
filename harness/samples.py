@@ -115,3 +115,23 @@ def for_prompt(captured: dict, schemas: dict | None = None) -> dict:
         out["note"] = "Use EXACTLY these field names and units in every service response and every read of one."
     out["tools"] = {t: _slim(s) for t, s in (schemas or {}).items()}
     return out
+
+
+def main(argv=None) -> int:
+    """python3 -m harness.samples <mcp_url> <factory_token> [out_dir]  (read-only calls on the practice copy)"""
+    import sys
+    from world import World
+    args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) < 2:
+        print(main.__doc__, file=sys.stderr)
+        return 2
+    w = World(args[0], args[1], "")
+    w.discover()
+    out = capture(w, w.schemas, args[2] if len(args) > 2 else "var")
+    print(f"{sum(len(v) for v in out['responses'].values())} responses from {len(out['responses'])} tools; "
+          f"{len(out['not_called'])} not called")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

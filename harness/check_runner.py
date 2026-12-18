@@ -86,6 +86,11 @@ def evaluate(handle, case: dict) -> list[str]:
     ctx = FakeCtx(case.get("world") or {})
     req = {"request_id": case.get("request_id", "chk-" + case["id"]), "kind": case["kind"],
            "virtual_now": case.get("virtual_now"), "payload": copy.deepcopy(case.get("payload") or {})}
+    for i, st in enumerate(case.get("steps") or []):  # earlier deliveries in the same ctx
+        handle(ctx, {"request_id": st.get("request_id", f"chk-{case['id']}-step{i}"), "kind": st["kind"],
+                     "virtual_now": st.get("virtual_now", case.get("virtual_now")),
+                     "payload": copy.deepcopy(st.get("payload") or {})})
+    ctx.calls.clear()  # expectations cover the main delivery only
     out = handle(ctx, copy.deepcopy(req)) or {}
     exp = case.get("expect") or {}
     bad: list[str] = []

@@ -6,6 +6,7 @@ gate it, and print the verdict.
 Models come from the router (builder and examiner differ) and llm.from_env()."""
 import argparse
 import json
+import re
 import sys
 
 from harness.gate import Gate
@@ -15,7 +16,8 @@ from harness.mold import Mold
 from harness.router import Router
 from harness.stages import Pipeline
 
-SERVICE_PREFIXES = ("helpdesk_", "payments_", "teamchat_")
+# Tools of the harness/world protocol itself; everything else is a client service the product may call.
+PROTOCOL_TOOLS = re.compile(r"^(view|ask_person|policy_.*|practice_reset|mark_.*|report_.*)$")
 
 
 def main(argv=None):
@@ -33,7 +35,7 @@ def main(argv=None):
         allj = json.load(open(a.schemas))
         from harness.samples import for_prompt
         cap = json.load(open(a.samples)) if a.samples else {}
-        samples = for_prompt(cap, {k: v for k, v in allj.items() if k.startswith(SERVICE_PREFIXES)})
+        samples = for_prompt(cap, {k: v for k, v in allj.items() if not PROTOCOL_TOOLS.match(k)})
         if not cap:
             print("WARNING: no captured response samples; models will guess field names", file=sys.stderr)
     except OSError:

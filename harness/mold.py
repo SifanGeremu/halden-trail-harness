@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-RULE_RE = re.compile(r"(?<![A-Za-z0-9])(R\d{1,3})\s+([A-Z][^.\n:]{1,40})[.:]\s*((?:(?!\s(?<![A-Za-z0-9])R\d{1,3}\s+[A-Z][^.\n:]{1,40}[.:])[^\n])+)")
+RULE_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{1,3}\d{1,3})\s+([A-Z][^.\n:]{1,40})[.:]\s*((?:(?!\s(?<![A-Za-z0-9])[A-Z]{1,3}\d{1,3}\s+[A-Z][^.\n:]{1,40}[.:])[^\n])+)")
 
 # Decisions every product needs. If no answer touches a slot, the harness fills it
 # with its own default, and marks it so the client can be asked to confirm.
@@ -90,7 +90,7 @@ def diff(old: Mold, new: Mold) -> dict:
 
 
 def build_mold(product: str, result: dict, *, extractor=None, version: int = 1) -> Mold:
-    """Turn discovery output into a mold. Explicit "R<n> Name. text" rules are lifted
+    """Turn discovery output into a mold. Explicit "<ID><n> Name. text" rules (e.g. R1, P3) are lifted
     verbatim; `extractor(question, answer)->[(id,text)]` (a model) may add unnumbered ones."""
     rules: dict[str, Rule] = {}
     n = 0
@@ -124,7 +124,7 @@ def build_mold(product: str, result: dict, *, extractor=None, version: int = 1) 
             rules[f"D-{slot}"] = Rule(f"D-{slot}", text, "default", True, reason)
     services = sorted({t for t in (result.get("tools") or [])})
     metrics = sorted({m for q in result["qa"] for m in re.findall(r"\d+\s?%[^.]*", q["answer"])})
-    ordered = sorted(rules.values(), key=lambda r: (r.id[0] != "R", _num(r.id)))
+    ordered = sorted(rules.values(), key=lambda r: (not re.fullmatch(r"[A-Z]{1,3}\d{1,3}", r.id), r.id.rstrip("0123456789"), _num(r.id), r.id))
     return Mold(product, version, ordered, services, metrics=metrics)
 
 

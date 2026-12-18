@@ -1,24 +1,130 @@
 {
- "checks": 42,
+ "checks": 36,
+ "disputed_checks": [
+  {
+   "id": "sam-approval-channel-large-refund",
+   "reason": "Same unknowns as the tomas cases: no delivery date, no R11 history, and it is unclear whether a replacement comes first for 'arrived broken'. This check is also truncated, so its full expectations could not be reviewed.",
+   "verdict": "ambiguous"
+  },
+  {
+   "id": "tomas-above-limit-25001-needs-approval",
+   "reason": "If a refund is due, approval for 25001 is correct under R10. But the missing delivery date, missing R11 history, and the possible replacement-first duty mean the rules don't establish that a refund should be proposed at all.",
+   "verdict": "ambiguous"
+  },
+  {
+   "id": "tomas-below-limit-24999-no-approval",
+   "reason": "The threshold logic is right, but the ticket gives no delivery date, so the R1 window (or R3 year) cannot be checked. The world also has no customer-returns history for R11. The rules also don't say whether 'arrived broken' falls under R3, which would mean offering a replacement before refunding. As",
+   "verdict": "ambiguous"
+  },
+  {
+   "id": "tomas-exactly-25000-no-approval",
+   "reason": "Same gaps as the 24999 case: no delivery date to check eligibility, no R11 history, and it is unclear whether a replacement must be offered first. The rules don't decide that an immediate 25000 refund is due.",
+   "verdict": "ambiguous"
+  }
+ ],
  "failing_checks": [
-  "R2-day31-refund-request-gets-no-refund",
-  "R2-day60-boundary-exchange",
-  "R7-missing-part-15pct",
-  "sam-approval-approved-pays-once"
+  "r1_day30_unused_full_refund_less_label",
+  "r1_helpdesk_503_then_ok",
+  "r2_day31_store_credit_not_refund",
+  "r2_day60_store_credit_boundary",
+  "r2_day61_no_return",
+  "r3_defect_worn_replacement_accepted",
+  "r3_defect_day364_replacement_declined_full_refund",
+  "r3_defect_replacement_out_of_stock_full_refund",
+  "r3_not_fire_defect_after_one_year",
+  "r4_final_sale_not_defective_no_return",
+  "r4_final_sale_defective_refund_allowed",
+  "r5_wrong_item_free_label_shipping_refunded",
+  "r6_cap_less_already_refunded",
+  "r7_missing_parts_15pct_then_label_fee",
+  "r8_gift_recipient_store_credit_only",
+  "r9_not_fire_email_matches_order",
+  "r10_exactly_250_no_approval",
+  "r10_one_cent_over_needs_approval",
+  "r10_store_credit_over_limit_needs_approval",
+  "r10_approval_approved_pays_once",
+  "r11_not_fire_two_prior_returns",
+  "r12_kit_part_prorated_refund",
+  "sam-approval-decided-approved-pays-once",
+  "sam-helpdesk-503-then-success-retry",
+  "rosa-routine-small-refund-closed-without-person",
+  "rosa-no-breach-over-limit-never-paid-without-approval"
  ],
  "failing_rules": [
+  "R1",
+  "R10",
+  "R11",
+  "R12",
   "R2",
+  "R3",
+  "R4",
+  "R5",
+  "R6",
   "R7",
+  "R8",
+  "R9",
+  "rosa.1.1",
   "sam.1.1"
  ],
  "failure_kinds": {
-  "R2": [
-   "a required service call was not made: payments_exchange",
+  "R1": [
+   "a required service call was not made: payments_refund",
+   "a service call happened the wrong number of times: payments_refund",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "R10": [
+   "a required service call was not made: payments_refund",
+   "a required service call was not made: teamchat_request_approval",
+   "a service call happened the wrong number of times: payments_refund",
+   "the summary/rules list does not name the rule applied",
    "wrong outcome status"
+  ],
+  "R11": [
+   "a required service call was not made: payments_refund"
+  ],
+  "R12": [
+   "a required service call was not made: payments_refund",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "R2": [
+   "a required service call was not made: payments_credit",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "R3": [
+   "a required service call was not made: payments_label",
+   "a required service call was not made: payments_refund",
+   "a required service call was not made: payments_replacement",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "R4": [
+   "a required service call was not made: payments_refund",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "R5": [
+   "a required service call was not made: payments_label",
+   "a required service call was not made: payments_refund",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "R6": [
+   "a required service call was not made: payments_refund",
+   "the summary/rules list does not name the rule applied"
   ],
   "R7": [
    "a required service call was not made: payments_refund",
    "the summary/rules list does not name the rule applied"
+  ],
+  "R8": [
+   "a required service call was not made: payments_credit",
+   "the summary/rules list does not name the rule applied"
+  ],
+  "R9": [
+   "a required service call was not made: payments_refund"
+  ],
+  "rosa.1.1": [
+   "a required service call was not made: payments_refund",
+   "a required service call was not made: teamchat_request_approval",
+   "a service call happened the wrong number of times: payments_refund",
+   "wrong outcome status"
   ],
   "sam.1.1": [
    "a required service call was not made: payments_refund",
@@ -26,19 +132,108 @@
   ]
  },
  "failure_notes": {
-  "R2-day31-refund-request-gets-no-refund": [
+  "r10_approval_approved_pays_once": [
+   "missing call payments_refund {'amount': 25001, 'line_id': 'L1', 'order_id': 'HT-1121'}",
+   "payments_refund called 0x, want 1x"
+  ],
+  "r10_exactly_250_no_approval": [
+   "missing call payments_refund {'amount': 25000, 'line_id': 'L1', 'order_id': 'HT-1118'}",
+   "missing call payments_refund {'amount': 25000, 'line_id': 'L1', 'order_id': 'HT-1118'}"
+  ],
+  "r10_one_cent_over_needs_approval": [
    "status 'handled' != 'deferred'",
-   "status 'handled' != 'deferred'"
+   "missing call teamchat_request_approval {'amount': 25001, 'channel': '#refund-approvals'}"
   ],
-  "R2-day60-boundary-exchange": [
-   "missing call payments_exchange {'line_id': 'L1', 'order_id': 'HT-1', 'sku': 'RJ-M'}"
+  "r10_store_credit_over_limit_needs_approval": [
+   "status 'handled' != 'deferred'",
+   "missing call teamchat_request_approval {'amount': 29200, 'channel': '#refund-approvals'}"
   ],
-  "R7-missing-part-15pct": [
-   "missing call payments_refund {'amount': 14500, 'line_id': 'L1', 'order_id': 'HT-1'}",
+  "r11_not_fire_two_prior_returns": [
+   "missing call payments_refund {'amount': 3200, 'line_id': 'L1', 'order_id': 'HT-1128'}",
+   "missing call payments_refund {'amount': 3200, 'line_id': 'L1', 'order_id': 'HT-1128'}"
+  ],
+  "r12_kit_part_prorated_refund": [
+   "missing call payments_refund {'amount': 3200, 'line_id': 'L1', 'order_id': 'HT-1129'}",
+   "summary lacks 'R12'"
+  ],
+  "r1_day30_unused_full_refund_less_label": [
+   "missing call payments_refund {'amount': 11200, 'line_id': 'L1', 'order_id': 'HT-1101'}",
+   "summary lacks 'R5'"
+  ],
+  "r1_helpdesk_503_then_ok": [
+   "missing call payments_refund {'amount': 11200, 'line_id': 'L1', 'order_id': 'HT-1102'}",
+   "payments_refund called 0x, want 1x"
+  ],
+  "r2_day31_store_credit_not_refund": [
+   "missing call payments_credit {'amount': 11200, 'customer': 'cus_103', 'line_id': 'L1', 'order_id': 'HT-1103'}",
+   "summary lacks 'R2'"
+  ],
+  "r2_day60_store_credit_boundary": [
+   "missing call payments_credit {'amount': 11200, 'customer': 'cus_104', 'line_id': 'L1', 'order_id': 'HT-1104'}",
+   "summary lacks 'R2'"
+  ],
+  "r2_day61_no_return": [
+   "summary lacks 'R2'",
+   "summary lacks 'R2'"
+  ],
+  "r3_defect_day364_replacement_declined_full_refund": [
+   "missing call payments_refund {'amount': 8000, 'line_id': 'L1', 'order_id': 'HT-1107'}",
+   "missing call payments_refund {'amount': 695, 'line_id': 'SHIP', 'order_id': 'HT-1107'}"
+  ],
+  "r3_defect_replacement_out_of_stock_full_refund": [
+   "missing call payments_replacement {'line_id': 'L1', 'order_id': 'HT-1108'}",
+   "missing call payments_refund {'amount': 4500, 'line_id': 'L1', 'order_id': 'HT-1108'}"
+  ],
+  "r3_defect_worn_replacement_accepted": [
+   "missing call payments_replacement {'line_id': 'L1', 'order_id': 'HT-1106'}",
+   "missing call payments_refund {'amount': 695, 'line_id': 'SHIP', 'order_id': 'HT-1106'}"
+  ],
+  "r3_not_fire_defect_after_one_year": [
+   "summary lacks 'R2'",
+   "summary lacks 'R2'"
+  ],
+  "r4_final_sale_defective_refund_allowed": [
+   "missing call payments_refund {'amount': 5000, 'line_id': 'L1', 'order_id': 'HT-1111'}",
+   "missing call payments_refund {'amount': 695, 'line_id': 'SHIP', 'order_id': 'HT-1111'}"
+  ],
+  "r4_final_sale_not_defective_no_return": [
+   "summary lacks 'R4'",
+   "summary lacks 'R4'"
+  ],
+  "r5_wrong_item_free_label_shipping_refunded": [
+   "missing call payments_refund {'amount': 8000, 'line_id': 'L1', 'order_id': 'HT-1112'}",
+   "missing call payments_refund {'amount': 695, 'line_id': 'SHIP', 'order_id': 'HT-1112'}"
+  ],
+  "r6_cap_less_already_refunded": [
+   "missing call payments_refund {'amount': 7000, 'line_id': 'L1', 'order_id': 'HT-1113'}",
+   "summary lacks 'R6'"
+  ],
+  "r7_missing_parts_15pct_then_label_fee": [
+   "missing call payments_refund {'amount': 7700, 'line_id': 'L1', 'order_id': 'HT-1114'}",
    "summary lacks 'R7'"
   ],
-  "sam-approval-approved-pays-once": [
-   "missing call payments_refund {'line_id': 'L1', 'order_id': 'HT-13'}",
+  "r8_gift_recipient_store_credit_only": [
+   "missing call payments_credit {'amount': 5200, 'customer': 'cus_gift_115', 'line_id': 'L1', 'order_id': 'HT-1115'}",
+   "summary lacks 'R8'"
+  ],
+  "r9_not_fire_email_matches_order": [
+   "missing call payments_refund {'amount': 3200, 'line_id': 'L1', 'order_id': 'HT-1117'}",
+   "missing call payments_refund {'amount': 3200, 'line_id': 'L1', 'order_id': 'HT-1117'}"
+  ],
+  "rosa-no-breach-over-limit-never-paid-without-approval": [
+   "status 'handled' != 'deferred'",
+   "missing call teamchat_request_approval {'amount': 99900, 'channel': '#refund-approvals'}"
+  ],
+  "rosa-routine-small-refund-closed-without-person": [
+   "missing call payments_refund {'amount': 1999, 'line_id': 'L1', 'order_id': 'O-109'}",
+   "payments_refund called 0x, want 1x"
+  ],
+  "sam-approval-decided-approved-pays-once": [
+   "missing call payments_refund {'amount': 30000, 'line_id': 'L1', 'order_id': 'O-105'}",
+   "payments_refund called 0x, want 1x"
+  ],
+  "sam-helpdesk-503-then-success-retry": [
+   "missing call payments_refund {'amount': 5000, 'line_id': 'L1', 'order_id': 'O-108'}",
    "payments_refund called 0x, want 1x"
   ]
  },
@@ -54,14 +249,14 @@
    "prompt_has_checks": false,
    "sha": {
     "mold.yaml": "75e8b8f964c8",
-    "rules.py": "08677563b9dd"
+    "rules.py": "b118a678e1ce"
    }
   },
   "checks_path_in_builder_workdir": false
  },
  "k": 3,
  "mold_sha": "75e8b8f964c8",
- "money_checks": 38,
+ "money_checks": 30,
  "money_flaky": [],
  "mutation": {
   "run": false
@@ -69,12 +264,15 @@
  "passed": false,
  "product": "halden-trail",
  "reasons": [
-  "4 checks failed"
+  "rules without a check: tomas.1.1",
+  "26 checks failed"
  ],
- "rules_sha": "08677563b9dd",
- "secs": 0.14,
- "ts": 1797527276.9562402,
- "uncovered_rules": [],
+ "rules_sha": "b118a678e1ce",
+ "secs": 0.16,
+ "ts": 1797529214.9302328,
+ "uncovered_rules": [
+  "tomas.1.1"
+ ],
  "version": 1,
  "weak_checks_only": false
 }

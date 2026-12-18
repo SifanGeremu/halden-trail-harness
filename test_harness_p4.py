@@ -335,3 +335,20 @@ class ReviewTests(Base):
         for system, prompt, model in self.llm.calls:
             if "FAITHFUL" in prompt:
                 self.assertEqual(model, "examiner-m")
+
+
+class CheckRunnerSteps(unittest.TestCase):
+    def test_steps_run_before_main_delivery_in_same_ctx(self):
+        from harness.check_runner import evaluate
+
+        def handle(ctx, req):
+            if req["kind"] == "ticket.created":
+                ctx.put("plan", "pay")
+                return {"status": "deferred", "summary": "x", "rules": []}
+            ctx.call("payments_refund", {"idempotency_key": "k"}) if ctx.get("plan") else None
+            return {"status": "handled", "summary": "ok", "rules": []}
+        case = {"id": "c", "kind": "approval.decided", "payload": {}, "steps": [{"kind": "ticket.created"}],
+                "expect": {"status": "handled", "calls": [{"tool": "payments_refund"}]}}
+        self.assertEqual(evaluate(handle, case), [])
+        case["steps"] = []
+        self.assertTrue(evaluate(handle, case))

@@ -667,6 +667,15 @@ class App:
             self.live_version = 2
             self.store.kv_set("live_version", "2")
 
+    def note_change(self, version: int, when: datetime):
+        """A generated version went live (the harness already switched traffic)."""
+        with self._guard:
+            if self.change_at is None:
+                self.change_at = when
+                self.store.kv_set("change_virtual_now", when.isoformat())
+            self.live_version = int(version)
+            self.store.kv_set("live_version", str(int(version)))
+
     def policy_at(self, virtual_now):
         with self._guard:
             change_at = self.change_at
@@ -785,7 +794,32 @@ def run_new(app: App, row):
     app.store.set_order(order_id, "live", "Serving the shift", release)
 
 
+def run_change_harness(app: App, row, changer):
+    """Generated path: revise the mold, build, gate, start beside the old version, switch, report."""
+    order_id = row["order_id"]
+    app.store.set_order(order_id, "building", "Reading the change into the rules")
+    when = parse_when(row["virtual_now"]) if row["virtual_now"] else datetime.now(timezone.utc).replace(tzinfo=None)
+    product_id = row["product_id"] or app.store.kv_get("product_id")
+    if not product_id:
+        app.store.set_order(order_id, "failed", "change order names no product and none is live")
+        return
+    out = changer.run(order_id=order_id, product=product_id, request_text=row["request_text"] or "",
+                      world=app.current_world(), run_id=row["run_id"], virtual_now=when)
+    if not out["ok"]:
+        # traffic stays on the version that was live; nothing is reported as live
+        app.store.set_order(order_id, "failed", f"change not live ({out['stage']}): {out['why']}"[:500])
+        return
+    rel = out["release"]
+    app.note_change(rel["version"], when)
+    app.store.set_order(order_id, "live", f"Version {rel['semver']} is live",
+                        {"product_id": product_id, "version": rel["semver"], "repo_url": app.repo,
+                         "commit_sha": rel["commit"], "notes": "Change order applied."})
+
+
 def run_change(app: App, row):
+    changer = getattr(app, "changeover", None)
+    if changer is not None:
+        return run_change_harness(app, row, changer)
     order_id = row["order_id"]
     app.store.set_order(order_id, "building", "Switching on the holiday policy")
     when = parse_when(row["virtual_now"]) if row["virtual_now"] else datetime.now(timezone.utc).replace(tzinfo=None)
