@@ -257,6 +257,15 @@ class RouterTests(unittest.TestCase):
             self.assertEqual(r.set_route("implement", "codex", "m2", "same"), {})
             self.assertEqual(len(r.changes()), 1)
 
+    def test_record_start_does_not_repeat_a_run_already_on_the_mirror(self):
+        with tempfile.TemporaryDirectory() as d:
+            mirror = Path(d) / "ledger" / "routing.jsonl"
+            r = Router(root=Path(d) / "run", mirror=mirror, run_id="run-a")
+            r.record_start("run run-a starts")
+            n = len(mirror.read_text().splitlines())
+            Router(root=Path(d) / "run2", mirror=mirror, run_id="run-a").record_start("run run-a starts")
+            self.assertEqual(len(mirror.read_text().splitlines()), n)
+
     def test_examiner_must_differ_from_builder(self):
         with tempfile.TemporaryDirectory() as d:
             r = Router(root=d)

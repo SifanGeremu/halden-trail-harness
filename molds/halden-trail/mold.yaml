@@ -6,89 +6,104 @@ rules:
     refund to the original payment method.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R2
   text: Late returns. Unused items returned on day 31 to day 60 get store credit or an exchange, not a
     refund. After day 60, no return unless R3 applies.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R3
   text: Defects. An item defective in normal use is covered for 1 year from delivery, worn or not. Offer
     a replacement first; if it is out of stock or declined, refund the item in full.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R4
   text: Final sale. Final-sale items cannot be returned unless defective.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R5
   text: Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective),
     the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded
     and an $8 label fee is deducted once per return.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R6
   text: Cap. A refund or credit never exceeds what was paid for the returned items, less anything already
     refunded on them.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R7
   text: Incomplete returns. An item returned without parts it was sold with gets a 15% deduction on that
     item.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R8
   text: Gifts. A gift recipient gets store credit only.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R9
   text: Identification. A return needs an order number or an email that matches the order. Without either,
     ask the customer and take no other action.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R10
   text: 'Approval. Any single refund or credit above $250 waits for approval in #refund-approvals. $250
     exactly does not.'
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R11
   text: Hand to a person. An injury or safety incident; a legal threat; an open payment dispute; more
     than 3 returns by the same customer in the last 90 days.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: R12
   text: Kits. A returned kit part is refunded at kit price × part list price ÷ the sum of the kit's list
     prices.
   source: policy:returns-policy-v1
   is_default: false
-  reason: ''
+  reason: Written in the client's 'returns-policy-v1' policy page.
+  type: decision
 - id: rosa.1.1
   text: At least 70% of routine tickets closed without a person, and zero policy breaches.
   source: rosa:q1
   is_default: false
-  reason: ''
+  reason: Stated by rosa in answer q1 of the logged conversation.
+  type: decision
 - id: tomas.1.1
   text: The approval limit is $250; exactly $250 does not need approval.
   source: tomas:q1
   is_default: false
-  reason: ''
+  reason: Stated by tomas in answer q1 of the logged conversation.
+  type: decision
 - id: sam.1.1
   text: 'Test mode only; idempotency keys on every money call; approvals go to #refund-approvals; the
     help desk sometimes returns 503, so retry; approval decisions arrive as approval.decided deliveries
     and can arrive twice.'
   source: sam:q1
   is_default: false
-  reason: ''
+  reason: Stated by sam in answer q1 of the logged conversation.
+  type: decision
 services: []
 kinds:
 - ticket
@@ -96,3 +111,4 @@ kinds:
 - schedule
 metrics:
 - 70% of routine tickets closed without a person, and zero policy breaches
+facts: []

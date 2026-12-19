@@ -209,6 +209,10 @@ class ChangeOver:
         except ChangeError as exc:
             return {"ok": False, "stage": "analyse", "why": str(exc), "live": live_before}
         self.pipeline.run_id = run_id or self.pipeline.run_id
+        if self.pipeline.issue is None:
+            info = Path(self.pipeline.checks_store).parent / "repo.json"
+            if info.exists():
+                self.pipeline.issue = json.loads(info.read_text()).get("issue")
         out = self.pipeline.run(new, self.samples, **self._patch_from(product, live_before, d))
         if not out["ok"]:
             v = out.get("verdict") or {}

@@ -16,9 +16,12 @@ DEFAULTS = {s: ("claude-code", "claude-sonnet-5-5") for s in STAGES}
 
 
 class Router:
-    def __init__(self, ledger: Ledger | None = None, root: str | Path = "ledger", defaults: dict | None = None):
+    def __init__(self, ledger: Ledger | None = None, root: str | Path = "ledger", defaults: dict | None = None,
+                 mirror: str | Path | None = None, run_id: str | None = None):
         self.ledger = ledger or Ledger(root)
         self.log_path = Path(root) / "routing.jsonl"
+        self.mirror = Path(mirror) if mirror else None
+        self.run_id = run_id
         self.table = dict(defaults or DEFAULTS)
         for ch in self.changes():  # replay, so a restart keeps the current routes
             self.table[ch["stage"]] = (ch["harness"], ch["model"])
@@ -41,11 +44,41 @@ class Router:
             return {}
         rec = {"ts": time.time(), "stage": stage, "harness": harness, "model": model,
                "previous": list(old) if old else None, "reason": reason.strip()}
+        if self.run_id:
+            rec["run_id"] = self.run_id
+        line = json.dumps(rec, sort_keys=True) + "\n"
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         with self.log_path.open("a") as f:
-            f.write(json.dumps(rec, sort_keys=True) + "\n")
+            f.write(line)
+        if self.mirror and self.mirror.resolve() != self.log_path.resolve():
+            self.mirror.parent.mkdir(parents=True, exist_ok=True)
+            with self.mirror.open("a") as f:
+                f.write(line)
         self.table[stage] = (harness, model)
         return rec
+
+    def record_start(self, reason: str) -> None:
+        """Log the routes this run starts with, even when they match the defaults."""
+        # ponytail: also scan the mirror, so a door restart of a finished run does not append start rows again.
+        seen = {(c.get("run_id"), c["stage"], c["harness"], c["model"]) for c in self.changes()}
+        if self.mirror and self.mirror.exists() and self.mirror.resolve() != self.log_path.resolve():
+            seen |= {(c.get("run_id"), c["stage"], c["harness"], c["model"])
+                     for c in (json.loads(l) for l in self.mirror.read_text().splitlines() if l.strip())}
+        for stage, (harness, model) in self.table.items():
+            if (self.run_id, stage, harness, model) in seen:
+                continue
+            rec = {"ts": time.time(), "stage": stage, "harness": harness, "model": model,
+                   "previous": None, "reason": reason.strip(), "start": True}
+            if self.run_id:
+                rec["run_id"] = self.run_id
+            line = json.dumps(rec, sort_keys=True) + "\n"
+            self.log_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.log_path.open("a") as f:
+                f.write(line)
+            if self.mirror and self.mirror.resolve() != self.log_path.resolve():
+                self.mirror.parent.mkdir(parents=True, exist_ok=True)
+                with self.mirror.open("a") as f:
+                    f.write(line)
 
     def changes(self) -> list[dict]:
         if not self.log_path.exists():

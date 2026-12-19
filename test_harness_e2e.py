@@ -120,9 +120,12 @@ def rental_checks(limit):
 
     daily = {"id": "daily", "rule": "R1", "money": False, "kind": "schedule.daily", "payload": {},
              "expect": {"status": "handled", "no_calls": ["rental_refund_deposit"]}}
+    cover = [case("idem", "D-idempotency", 4000, False),
+             case("style", "D-reply-style", 4000, False),
+             case("metric", "D-success-metric", 4000, False)]
     return [case("small", "R1", 4000, False), case("at", "R1", limit, False), case("over", "R2", limit + 1, True),
             case("big", "R2", 90000, True), case("damaged", "R1", 4000, False, True),
-            decided("yes", "approved", True), decided("no", "rejected", False), daily]
+            decided("yes", "approved", True), decided("no", "rejected", False), daily] + cover
 
 
 # ---------------------------------------------------------------- a clinic booking desk (no money)
@@ -171,9 +174,16 @@ def clinic_checks(late_refused):
                               if moved else {"no_calls": ["diary_move_visit"]})}}
     daily = {"id": "daily", "rule": "B1", "money": False, "kind": "schedule.daily", "payload": {},
              "expect": {"status": "handled", "no_calls": ["diary_move_visit"]}}
+    def cover_case(cid, rule):
+        c = case(cid, "B1", True, 10, True)
+        c["rule"] = rule
+        return c
+    cover = [cover_case("idem", "D-idempotency"),
+             cover_case("style", "D-reply-style"),
+             cover_case("metric", "D-success-metric")]
     return [case("open", "B1", True, 10, True), case("full", "B2", False, 10, False),
             case("at17", "B2" if late_refused else "B1", True, 17, not late_refused),
-            case("at16", "B1", True, 16, True), daily]
+            case("at16", "B1", True, 16, True), daily] + cover
 
 
 def recorded(system, prompt, model):

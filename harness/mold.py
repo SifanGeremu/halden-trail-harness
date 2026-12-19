@@ -42,11 +42,13 @@ SLOTS = {
 
 
 def why(source: str) -> str:
-    kind, _, rest = str(source).partition(":")
+    kind, _, rest = str(source).strip("[]").partition(":")
     if kind == "policy":
         return f"Written in the client's '{rest}' policy page."
     if kind == "change":
         return f"Required by change order {rest}."
+    if kind == "default":
+        return "Chosen by the harness because nobody stated it."
     return f"Stated by {kind} in answer {rest or '?'} of the logged conversation."
 
 
@@ -57,7 +59,7 @@ class Rule:
     source: str            # "persona:q#" | "policy:<page>" | "default"
     is_default: bool = False
     reason: str = ""
-    type: str = "decision"  # decision | metric | style | operations. Only decisions need a hidden check.
+    type: str = "decision"  # decision | metric | style | operations. Every rule needs a hidden check.
 
     def __post_init__(self):
         if not self.reason:  # every decision says why it is there

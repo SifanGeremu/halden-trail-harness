@@ -87,7 +87,11 @@ class Harness:
     def _router(self, d: Path) -> Router:
         m = models(self.llm()) if not self.stub else {"mid": "none", "strong": "none-strong"}
         stages = {s: ("api", m["mid"]) for s in ("analyse", "plan", "implement", "evaluate")}
-        return Router(root=d / "router", defaults=stages | {"examine": ("api", m["strong"])})
+        router = Router(root=d / "router", defaults=stages | {"examine": ("api", m["strong"])},
+                        mirror=self.ledger_root / "routing.jsonl", run_id=self.run_id())
+        if not self.stub:
+            router.record_start(f"run {self.run_id()} starts with the models in the start script")
+        return router
 
     def _pipeline(self, d: Path) -> Pipeline:
         info = d / "repo.json"  # written by _publish; holds the product's issue number
@@ -193,7 +197,9 @@ class Harness:
             saved.write_text(json.dumps({"asked": disc.asked, "result": result}, default=str))
         path = d / "molds" / product / "mold.yaml"
         if path.exists():
-            return disc, Mold.load(path)
+            mold = Mold.load(path)
+            mold.save(path)  # persist reasons filled on load
+            return disc, mold
         extracted = None
         if not self.stub:
             llm, model = self.llm(), models(self.llm())["mid"]

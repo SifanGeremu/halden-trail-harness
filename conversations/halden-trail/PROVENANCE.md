@@ -16,4 +16,5 @@ number and previous-event hash. The harness did not use these replies to generat
 ## The other rules
 
 R1 to R12 are tagged `policy:returns-policy-v1` and follow "The returns policy (version 1)" in the published Week 2
-brief, "The worked example: Halden Trail". No rule in this mold records a reason or marks a default.
+brief, "The worked example: Halden Trail". They are not defaults: they were copied from that brief. Empty `reason`
+fields on the harness-repo mold copy were filled after the run from each source tag.

@@ -17,7 +17,9 @@ harness had to choose itself is marked `is_default: true`. The code is generated
 ## Stages (`harness/stages.py`, `orchestrator.py`, `router.py`)
 
 analyse, plan, then **examine** and **implement** side by side, then **evaluate** (the gate), release and deploy.
-Each stage run is a row in `ledger/` with harness, model, tokens, cost, time, outcome and commit.
+Each stage run is a row in `ledger/` with harness, model, tokens, cost, time, outcome, commit, run id and issue.
+The product repository and its issue are created by the harness GitHub App in `orchestrator._publish`, not by hand.
+Each routing change goes through `Router.set_route` and is appended to `ledger/routing.jsonl` with its reason.
 
 Routing: the builder and the examiner are always different models; the router refuses otherwise. The builder gets
 the stronger coding model, the examiner a different one, and reading a customer message uses a small one because it
@@ -30,9 +32,12 @@ path to. The builder's model call carries the mold, the runtime contract and pra
 failed gate it gets short notes on which rule failed. The gate record stores a manifest of what the builder saw.
 Checks and gate records are committed to a **private** repository beside the public product repository.
 
-The gate releases a version only when: every rule has a check or is listed as having none by design, every check
+The gate releases a version only when: every rule has a check, every check
 passes (money checks three times), a static safety scan is clean, and mutation testing shows the checks catch
 planted bugs. The required share is set by `HARNESS_MIN_KILL` and `HARNESS_MIN_CRITICAL`.
+The examiner is a different model from the builder and writes checks from the mold only. One check can still
+miss a bug: it usually feeds already-read message facts, mutation only edits `rules.py`, and a surviving
+`drop_call` mutant means a missing service call can ship.
 
 ## Which decisions use a model
 

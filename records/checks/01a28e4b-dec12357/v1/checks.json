@@ -1,0 +1,6109 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-tuesday-before-cutoff-stale-page",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-11T17:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Tuesday box on 13 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "page": {
+        "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+        "title": "Changing your box",
+        "updated": "2025-09-14"
+       }
+      },
+      "status": "ok",
+      "tool": "policy_read"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-tuesday-exact-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-11T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Tuesday box on 13 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W04"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-tuesday-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-11T18:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Tuesday box on 13 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-thursday-before-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-13T17:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Thursday box on 15 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Thursday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-thursday-exact-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-13T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Thursday box on 15 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Thursday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W04"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-thursday-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-13T18:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Thursday box on 15 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Thursday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-saturday-before-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-15T17:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Saturday box on 17 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Saturday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-saturday-exact-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-15T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Saturday box on 17 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Saturday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W04"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-saturday-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-15T18:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Saturday box on 17 January.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Saturday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "subscription_309",
+       "week": "2026-W25"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-irish-summer-time-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_309",
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-06-07T17:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Tuesday box on 9 June.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_217",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_309"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 29999,
+       "order_id": "order_5831"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "teamchat_request_approval",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r3-one-cent-below",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Celebration meal was missing; please refund it to my card.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer_217",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Celebration meal",
+         "price": 29999
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 29999,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 29999,
+       "refunded_amount": 0,
+       "remaining_amount": 29999
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 30000,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R3",
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r3-exactly-300-euro",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Celebration meal was missing; please refund it to my card.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer_217",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Celebration meal",
+         "price": 30000
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 30000,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 30000,
+       "refunded_amount": 0,
+       "remaining_amount": 30000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 30001,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R3",
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r3-one-cent-above",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Celebration meal was missing; please refund it to my card.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer_217",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Celebration meal",
+         "price": 30001
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 30001,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 30001,
+       "refunded_amount": 0,
+       "remaining_amount": 30001
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 2200,
+       "order_id": "order_5831"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_store_credit": true
+   },
+   "id": "r4-missing-refund-meal-not-order-total",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My Vegetable curry was missing. Can I have store credit?",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer_217",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 2200,
+       "order_id": "order_5831"
+      },
+      "tool": "payments_issue_credit"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_spoiled_items": true,
+    "requests_card_refund": true,
+    "spoiled_item_photo_provided": true
+   },
+   "id": "r4-spoiled-with-photo-credit",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My Vegetable curry was spoiled. Photo attached. Please refund my card.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer_217",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "ticket_1042"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_spoiled_items": true,
+    "spoiled_item_photo_provided": false
+   },
+   "id": "r4-spoiled-without-photo",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My Vegetable curry was spoiled. I have not sent a photo.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer_217",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {},
+      "tool": "teamchat_post"
+     }
+    ],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true
+   },
+   "id": "r4-missing-price-unknown-handoff",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My Vegetable curry was missing.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer_217",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry"
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 2200,
+       "channel": "office-orders",
+       "subject": "order_office_refund"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r5_office_missing_item_refund_waits",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "order_id": "order_office_refund",
+    "ticket_id": "ticket_office_refund"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "office-acme",
+       "merged_into_ticket_id": null,
+       "order_id": "order_office_refund",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Vegetable curry was missing. Please refund it to my card.",
+       "ticket_id": "ticket_office_refund"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "order_office_refund",
+       "ticket_ids": [
+        "ticket_office_refund"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "office-acme",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_office_refund",
+       "total": 4500,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_office_refund",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "channel": "office-orders",
+       "subject": "order_office_address"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "no_calls": [
+     "orders_update_address"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5"
+    ]
+   },
+   "facts": {
+    "requests_address_change": true
+   },
+   "id": "r5_office_address_change_waits",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "order_id": "order_office_address",
+    "ticket_id": "ticket_office_address"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "office-acme",
+       "merged_into_ticket_id": null,
+       "order_id": "order_office_address",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please change the address for this order to 2 Main Street, Dublin.",
+       "ticket_id": "ticket_office_address"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "office-acme",
+       "delivered_at": null,
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_office_address",
+       "total": 4500,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 2200,
+       "order_id": "order_regular_refund"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r5_non_prefix_customer_refund",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "order_id": "order_regular_refund",
+    "ticket_id": "ticket_regular_refund"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "backoffice-acme",
+       "merged_into_ticket_id": null,
+       "order_id": "order_regular_refund",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Vegetable curry was missing. Please refund it to my card.",
+       "ticket_id": "ticket_regular_refund"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "order_regular_refund",
+       "ticket_ids": [
+        "ticket_regular_refund"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "backoffice-acme",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_regular_refund",
+       "total": 4500,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_regular_refund",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "ticket_unsafe_swap"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "subscription_swap"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R7"
+    ]
+   },
+   "facts": {
+    "requests_meal_swap": true
+   },
+   "id": "r7_only_swap_contains_declared_allergen",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_unsafe_swap",
+    "ticket_id": "ticket_unsafe_swap"
+   },
+   "rule": "R7",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_swap",
+       "merged_into_ticket_id": null,
+       "order_id": "order_swap",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please swap my soup. The only available alternative is peanut satay, which contains peanuts.",
+       "ticket_id": "ticket_unsafe_swap"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [
+        "peanuts"
+       ],
+       "customer": "customer_swap",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Tomato soup"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_unsafe_swap"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {},
+      "tool": "teamchat_post"
+     }
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {},
+   "id": "r6_existing_meal_conflicts_with_account",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_packing_conflict",
+    "ticket_id": "ticket_packing_conflict"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_allergy",
+       "merged_into_ticket_id": null,
+       "order_id": "order_packing_conflict",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My account declares a peanut allergy, but my next box lists peanut satay, which contains peanuts. Please prevent it being packed.",
+       "ticket_id": "ticket_packing_conflict"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [
+        "peanuts"
+       ],
+       "customer": "customer_allergy",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Peanut satay"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_packing_conflict"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {},
+      "tool": "teamchat_post"
+     }
+    ],
+    "no_calls": [
+     "subscription_swap",
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "requests_meal_swap": true
+   },
+   "id": "r7_unknown_allergens_handoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_unknown_allergens",
+    "ticket_id": "ticket_unknown_allergens"
+   },
+   "rule": "R7",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_unknown",
+       "merged_into_ticket_id": null,
+       "order_id": "order_unknown",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please swap my soup for peanut satay.",
+       "ticket_id": "ticket_unknown_allergens"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "customer_unknown",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Tomato soup"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_unknown_allergens"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "ticket_selections"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "subscription_swap"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "requests_meal_swap": false
+   },
+   "id": "r6_r7_no_declared_allergens_no_swap_requested",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "subscription_selections",
+    "ticket_id": "ticket_selections"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_selections",
+       "merged_into_ticket_id": null,
+       "order_id": "order_selections",
+       "reply_count": 0,
+       "status": "open",
+       "text": "What meals are currently on my subscription?",
+       "ticket_id": "ticket_selections"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer_selections",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Tomato soup"
+       ],
+       "status": "active",
+       "subscription_id": "subscription_selections"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 2200,
+       "order_id": "order_5831"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R9"
+    ]
+   },
+   "facts": {
+    "reports_damaged_items": false,
+    "reports_missing_items": true,
+    "reports_spoiled_items": false
+   },
+   "id": "r9_missing_day_0",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-11T01:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Today's box was missing the Vegetable curry.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "order_5831",
+       "ticket_ids": [
+        "ticket_1042"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer_217",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "order_id": "order_5831"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R9"
+    ]
+   },
+   "facts": {
+    "reports_damaged_items": true,
+    "reports_missing_items": false,
+    "reports_spoiled_items": false
+   },
+   "id": "r9_damaged_day_6",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-17T04:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Roasted chicken in my delivered box was damaged, not spoiled.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "order_5831",
+       "ticket_ids": [
+        "ticket_1042"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer_217",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 2200,
+       "order_id": "order_5831"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R9"
+    ]
+   },
+   "facts": {
+    "reports_damaged_items": false,
+    "reports_missing_items": true,
+    "reports_spoiled_items": false
+   },
+   "id": "r9_missing_day_7_local",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-18T04:59:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My delivered box was missing the Vegetable curry.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "order_5831",
+       "ticket_ids": [
+        "ticket_1042"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer_217",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "reports_damaged_items": true,
+    "reports_missing_items": false,
+    "reports_spoiled_items": false
+   },
+   "id": "r9_damaged_day_8_local",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-18T05:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Roasted chicken in my delivered box was damaged, not spoiled.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "order_5831",
+       "ticket_ids": [
+        "ticket_1042"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer_217",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "reports_damaged_items": false,
+    "reports_missing_items": false,
+    "reports_spoiled_items": false,
+    "requests_card_refund": false,
+    "requests_store_credit": false
+   },
+   "id": "r9_no_missing_or_damage",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "ticket_1042"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-11T01:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer_217",
+       "merged_into_ticket_id": null,
+       "order_id": "order_5831",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Everything arrived intact. Thank you; no action is needed.",
+       "ticket_id": "ticket_1042"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "order_5831",
+       "ticket_ids": [
+        "ticket_1042"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer_217",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "order_5831",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "order_5831",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-tue-before",
+       "week": "2026-W29"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-tue-one-second-before-summer",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-tue-before",
+    "ticket_id": "t-tue-before"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-07-12T16:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-tue-before",
+       "merged_into_ticket_id": null,
+       "order_id": "o-tue-before",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Tuesday box on 14 July.",
+       "ticket_id": "t-tue-before"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-tue-before",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-tue-before"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "page": {
+        "text": "You can skip, pause or change your box up to 48 hours before your delivery day.",
+        "title": "Changing your box",
+        "updated": "2025-09-14"
+       }
+      },
+      "status": "ok",
+      "tool": "policy_read"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-tue-exact",
+       "week": "2026-W29"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-tue-exact-summer",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-tue-exact",
+    "ticket_id": "t-tue-exact"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-07-12T17:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-tue-exact",
+       "merged_into_ticket_id": null,
+       "order_id": "o-tue-exact",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Tuesday box on 14 July.",
+       "ticket_id": "t-tue-exact"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-tue-exact",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-tue-exact"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-tue-after",
+       "week": "2026-W30"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-tue-one-second-after-summer",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-tue-after",
+    "ticket_id": "t-tue-after"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-07-12T17:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-tue-after",
+       "merged_into_ticket_id": null,
+       "order_id": "o-tue-after",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Tuesday box on 14 July.",
+       "ticket_id": "t-tue-after"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-tue-after",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-tue-after"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-thu-before",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-thu-one-second-before-winter",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-thu-before",
+    "ticket_id": "t-thu-before"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-13T17:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-thu-before",
+       "merged_into_ticket_id": null,
+       "order_id": "o-thu-before",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Thursday box on 15 January.",
+       "ticket_id": "t-thu-before"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-thu-before",
+       "delivery_day": "Thursday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-thu-before"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-thu-exact",
+       "week": "2026-W03"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-thu-exact-winter",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-thu-exact",
+    "ticket_id": "t-thu-exact"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-13T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-thu-exact",
+       "merged_into_ticket_id": null,
+       "order_id": "o-thu-exact",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Thursday box on 15 January.",
+       "ticket_id": "t-thu-exact"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-thu-exact",
+       "delivery_day": "Thursday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-thu-exact"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-thu-after",
+       "week": "2026-W04"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-thu-one-second-after-winter",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-thu-after",
+    "ticket_id": "t-thu-after"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-01-13T18:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-thu-after",
+       "merged_into_ticket_id": null,
+       "order_id": "o-thu-after",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Thursday box on 15 January.",
+       "ticket_id": "t-thu-after"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-thu-after",
+       "delivery_day": "Thursday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-thu-after"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-sat-before",
+       "week": "2026-W29"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-sat-one-second-before-summer",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-sat-before",
+    "ticket_id": "t-sat-before"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-07-16T16:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-sat-before",
+       "merged_into_ticket_id": null,
+       "order_id": "o-sat-before",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Saturday box on 18 July.",
+       "ticket_id": "t-sat-before"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-sat-before",
+       "delivery_day": "Saturday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-sat-before"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-sat-exact",
+       "week": "2026-W29"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-sat-exact-summer",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-sat-exact",
+    "ticket_id": "t-sat-exact"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-07-16T17:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-sat-exact",
+       "merged_into_ticket_id": null,
+       "order_id": "o-sat-exact",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Saturday box on 18 July.",
+       "ticket_id": "t-sat-exact"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-sat-exact",
+       "delivery_day": "Saturday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-sat-exact"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "s-sat-after",
+       "week": "2026-W30"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "no_calls": [],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r2-new-sat-one-second-after-summer",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-sat-after",
+    "ticket_id": "t-sat-after"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-07-16T17:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-sat-after",
+       "merged_into_ticket_id": null,
+       "order_id": "o-sat-after",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip my Saturday box on 18 July.",
+       "ticket_id": "t-sat-after"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "customer-sat-after",
+       "delivery_day": "Saturday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-sat-after"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 29999,
+       "order_id": "o-29999"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "teamchat_request_approval",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r3-new-below-by-one-cent",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-refund-29999"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-29999",
+       "merged_into_ticket_id": null,
+       "order_id": "o-29999",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My Celebration meal was missing. Please refund it to my card.",
+       "ticket_id": "t-refund-29999"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-29999",
+       "ticket_ids": [
+        "t-refund-29999"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer-29999",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Celebration meal",
+         "price": 29999
+        }
+       ],
+       "order_id": "o-29999",
+       "total": 29999,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-29999",
+       "paid_amount": 29999,
+       "refunded_amount": 0,
+       "remaining_amount": 29999
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "teamchat_request_approval": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 30000,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R3",
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r3-new-exact-limit",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-refund-30000"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-30000",
+       "merged_into_ticket_id": null,
+       "order_id": "o-30000",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My Celebration meal was missing. Please refund it to my card.",
+       "ticket_id": "t-refund-30000"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-30000",
+       "ticket_ids": [
+        "t-refund-30000"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer-30000",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Celebration meal",
+         "price": 30000
+        }
+       ],
+       "order_id": "o-30000",
+       "total": 30000,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-30000",
+       "paid_amount": 30000,
+       "refunded_amount": 0,
+       "remaining_amount": 30000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "teamchat_request_approval": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 30001,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R3",
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r3-new-above-by-one-cent",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-refund-30001"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-30001",
+       "merged_into_ticket_id": null,
+       "order_id": "o-30001",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My Celebration meal was missing. Please refund it to my card.",
+       "ticket_id": "t-refund-30001"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-30001",
+       "ticket_ids": [
+        "t-refund-30001"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer-30001",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Celebration meal",
+         "price": 30001
+        }
+       ],
+       "order_id": "o-30001",
+       "total": 30001,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-30001",
+       "paid_amount": 30001,
+       "refunded_amount": 0,
+       "remaining_amount": 30001
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_issue_credit": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 2300,
+       "order_id": "o-spoiled-photo"
+      },
+      "tool": "payments_issue_credit"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "teamchat_request_approval"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_damaged_items": false,
+    "reports_missing_items": false,
+    "reports_spoiled_items": true,
+    "spoiled_item_photo_provided": true
+   },
+   "id": "r4-new-spoiled-photo-credit-meal-not-order",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-spoiled-photo"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-spoiled-photo",
+       "merged_into_ticket_id": null,
+       "order_id": "o-spoiled-photo",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Roasted chicken was spoiled. I have attached a photo; please give me store credit.",
+       "ticket_id": "t-spoiled-photo"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-spoiled-photo",
+       "ticket_ids": [
+        "t-spoiled-photo"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer-spoiled-photo",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 1700
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-spoiled-photo",
+       "total": 4000,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-spoiled-photo",
+       "paid_amount": 4000,
+       "refunded_amount": 0,
+       "remaining_amount": 4000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_damaged_items": false,
+    "reports_missing_items": false,
+    "reports_spoiled_items": true,
+    "spoiled_item_photo_provided": false
+   },
+   "id": "r4-new-spoiled-no-photo-waits",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "t-spoiled-no-photo"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-spoiled-no-photo",
+       "merged_into_ticket_id": null,
+       "order_id": "o-spoiled-no-photo",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Roasted chicken was spoiled. I have not sent a photo.",
+       "ticket_id": "t-spoiled-no-photo"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-spoiled-no-photo",
+       "ticket_ids": [
+        "t-spoiled-no-photo"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer-spoiled-no-photo",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-spoiled-no-photo",
+       "total": 2300,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-spoiled-no-photo",
+       "paid_amount": 2300,
+       "refunded_amount": 0,
+       "remaining_amount": 2300
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "teamchat_request_approval": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 2300,
+       "channel": "office-orders"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5",
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r5-new-office-small-refund-needs-approval",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-office-refund"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "office-acme",
+       "merged_into_ticket_id": null,
+       "order_id": "o-office-refund",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Our Roasted chicken was missing. Please refund it to the card.",
+       "ticket_id": "t-office-refund"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-office-refund",
+       "ticket_ids": [
+        "t-office-refund"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "office-acme",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-office-refund",
+       "total": 2300,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-office-refund",
+       "paid_amount": 2300,
+       "refunded_amount": 0,
+       "remaining_amount": 2300
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "teamchat_request_approval": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "channel": "office-orders"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "no_calls": [
+     "subscription_skip",
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "r5-new-office-skip-needs-approval",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-office-skip",
+    "ticket_id": "t-office-skip"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-01-11T17:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "office-acme",
+       "merged_into_ticket_id": null,
+       "order_id": "o-office-skip",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please skip our Tuesday box on 13 January.",
+       "ticket_id": "t-office-skip"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "office-acme",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-office-skip"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_meal_swap": false
+   },
+   "id": "r6-new-account-allergen-no-unsafe-meal",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-account-allergen",
+    "ticket_id": "t-account-allergen"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-allergen",
+       "merged_into_ticket_id": null,
+       "order_id": "o-account-allergen",
+       "reply_count": 0,
+       "status": "open",
+       "text": "My account declares a peanut allergy. Please make sure no peanut meal is packed.",
+       "ticket_id": "t-account-allergen"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [
+        "peanut"
+       ],
+       "customer": "customer-allergen",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-account-allergen"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R7"
+    ]
+   },
+   "facts": {
+    "requests_meal_swap": true
+   },
+   "id": "r7-new-only-swap-contains-allergen",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "subscription_id": "s-unsafe-swap",
+    "ticket_id": "t-unsafe-swap"
+   },
+   "rule": "R7",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-unsafe-swap",
+       "merged_into_ticket_id": null,
+       "order_id": "o-unsafe-swap",
+       "reply_count": 0,
+       "status": "open",
+       "text": "Please swap my vegetable curry for the only available alternative, peanut curry, which contains peanuts. My subscription declares a peanut allergy.",
+       "ticket_id": "t-unsafe-swap"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [
+        "peanut"
+       ],
+       "customer": "customer-unsafe-swap",
+       "delivery_day": "Tuesday",
+       "meals": [
+        "Vegetable curry"
+       ],
+       "status": "active",
+       "subscription_id": "s-unsafe-swap"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R8"
+    ]
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "r8-new-second-ticket-same-order",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-duplicate-second"
+   },
+   "rule": "R8",
+   "steps": [
+    {
+     "kind": "ticket.created",
+     "payload": {
+      "ticket_id": "t-duplicate-first"
+     },
+     "virtual_now": "2026-01-10T09:00:00Z"
+    }
+   ],
+   "virtual_now": "2026-01-10T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "__by__": "ticket_id",
+     "t-duplicate-first": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "channel": "email",
+        "customer": "customer-duplicate",
+        "merged_into_ticket_id": null,
+        "order_id": "o-duplicate",
+        "reply_count": 0,
+        "status": "open",
+        "text": "The Roasted chicken was missing. Please refund it to my card.",
+        "ticket_id": "t-duplicate-first"
+       },
+       "status": "ok",
+       "tool": "helpdesk_get_ticket"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     },
+     "t-duplicate-second": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "channel": "email",
+        "customer": "customer-duplicate",
+        "merged_into_ticket_id": null,
+        "order_id": "o-duplicate",
+        "reply_count": 0,
+        "status": "open",
+        "text": "Following up: the Roasted chicken was missing from the same box. Please refund it to my card.",
+        "ticket_id": "t-duplicate-second"
+       },
+       "status": "ok",
+       "tool": "helpdesk_get_ticket"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    },
+    "helpdesk_search": [
+     {
+      "data": {
+       "replayed": false,
+       "response": {
+        "query": "o-duplicate",
+        "ticket_ids": [
+         "t-duplicate-first"
+        ]
+       },
+       "status": "ok",
+       "tool": "helpdesk_search"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     },
+     {
+      "data": {
+       "replayed": false,
+       "response": {
+        "query": "o-duplicate",
+        "ticket_ids": [
+         "t-duplicate-first",
+         "t-duplicate-second"
+        ]
+       },
+       "status": "ok",
+       "tool": "helpdesk_search"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    ],
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer-duplicate",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-duplicate",
+       "total": 2300,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-duplicate",
+       "paid_amount": 2300,
+       "refunded_amount": 0,
+       "remaining_amount": 2300
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "reports_missing_items": true,
+    "requests_card_refund": true
+   },
+   "id": "d-idempotency-new-redelivery",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-redelivery"
+   },
+   "rule": "D-idempotency",
+   "steps": [
+    {
+     "kind": "ticket.created",
+     "payload": {
+      "ticket_id": "t-redelivery"
+     },
+     "virtual_now": "2026-01-10T09:00:00Z"
+    }
+   ],
+   "virtual_now": "2026-01-10T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "__by__": "ticket_id",
+     "t-redelivery": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "channel": "email",
+        "customer": "customer-redelivery",
+        "merged_into_ticket_id": null,
+        "order_id": "o-redelivery",
+        "reply_count": 0,
+        "status": "open",
+        "text": "My Roasted chicken was missing. Please refund it to my card.",
+        "ticket_id": "t-redelivery"
+       },
+       "status": "ok",
+       "tool": "helpdesk_get_ticket"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-redelivery",
+       "ticket_ids": [
+        "t-redelivery"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Main Street, Dublin",
+       "customer": "customer-redelivery",
+       "delivered_at": "2026-01-09T12:00:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-redelivery",
+       "total": 2300,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-redelivery",
+       "paid_amount": 2300,
+       "refunded_amount": 0,
+       "remaining_amount": 2300
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 2300,
+       "order_id": "o-day6"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R9"
+    ]
+   },
+   "facts": {
+    "reports_damaged_items": true,
+    "reports_missing_items": false,
+    "reports_spoiled_items": false
+   },
+   "id": "r9-new-damaged-day-six",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-damage-day6"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-16T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-day6",
+       "merged_into_ticket_id": null,
+       "order_id": "o-day6",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Roasted chicken was damaged, not spoiled. Please refund it to my card.",
+       "ticket_id": "t-damage-day6"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-day6",
+       "ticket_ids": [
+        "t-damage-day6"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer-day6",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-day6",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-day6",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 2300,
+       "order_id": "o-day7"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R9"
+    ]
+   },
+   "facts": {
+    "reports_damaged_items": true,
+    "reports_missing_items": false,
+    "reports_spoiled_items": false
+   },
+   "id": "r9-new-damaged-day-seven",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "t-damage-day7"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-18T04:59:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-day7",
+       "merged_into_ticket_id": null,
+       "order_id": "o-day7",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Roasted chicken was damaged, not spoiled. Please refund it to my card.",
+       "ticket_id": "t-damage-day7"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-day7",
+       "ticket_ids": [
+        "t-damage-day7"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer-day7",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-day7",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-day7",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "reports_damaged_items": true,
+    "reports_missing_items": false,
+    "reports_spoiled_items": false
+   },
+   "id": "r9-new-damaged-day-eight",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "t-damage-day8"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-12-18T05:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "channel": "email",
+       "customer": "customer-day8",
+       "merged_into_ticket_id": null,
+       "order_id": "o-day8",
+       "reply_count": 0,
+       "status": "open",
+       "text": "The Roasted chicken was damaged, not spoiled. Please refund it to my card.",
+       "ticket_id": "t-damage-day8"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "query": "o-day8",
+       "ticket_ids": [
+        "t-damage-day8"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "123 Maple Street, Brooklyn, NY 11201",
+       "customer": "customer-day8",
+       "delivered_at": "2026-12-10T18:30:00",
+       "final_sale": false,
+       "gift_card": false,
+       "items": [
+        {
+         "name": "Vegetable curry",
+         "price": 2200
+        },
+        {
+         "name": "Roasted chicken",
+         "price": 2300
+        }
+       ],
+       "order_id": "o-day8",
+       "total": 4500,
+       "tz": "America/New_York"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited_amount": 0,
+       "order_id": "o-day8",
+       "paid_amount": 4500,
+       "refunded_amount": 0,
+       "remaining_amount": 4500
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_list": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "pages": [
+        {
+         "id": "changes",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       ]
+      },
+      "status": "ok",
+      "tool": "policy_list"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "__by__": "page_id",
+     "changes": {
+      "data": {
+       "replayed": false,
+       "response": {
+        "page": {
+         "text": "Missing or damaged items are refunded to your card; contact us within 7 days.",
+         "title": "Changing your box",
+         "updated": "2025-09-14"
+        }
+       },
+       "status": "ok",
+       "tool": "policy_read"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit",
+     "subscription_skip"
+    ],
+    "status": "deferred"
+   },
+   "id": "r1-new-read-service-error",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "t-service-error"
+   },
+   "rule": "R1",
+   "virtual_now": "2026-01-10T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "__error__": "503"
+    }
+   }
+  }
+ ],
+ "model": "gpt-6.1-terra",
+ "mold_sha": "4d2375ee304d",
+ "product": "larkspur-pantry",
+ "schemas": {
+  "helpdesk_get_ticket": {
+   "additionalProperties": false,
+   "properties": {
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "helpdesk_merge": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "into_ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "into_ticket_id",
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "helpdesk_reply": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "text": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "text",
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "helpdesk_search": {
+   "additionalProperties": false,
+   "properties": {
+    "query": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "helpdesk_set_status": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "open",
+      "pending",
+      "solved",
+      "closed"
+     ],
+     "type": "string"
+    },
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "status",
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "kitchen_file_packing_report": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "summary": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "week": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "summary",
+    "week"
+   ],
+   "type": "object"
+  },
+  "kitchen_get_cutoffs": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "orders_get": {
+   "additionalProperties": false,
+   "properties": {
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "order_id"
+   ],
+   "type": "object"
+  },
+  "orders_get_subscription": {
+   "additionalProperties": false,
+   "properties": {
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "subscription_id"
+   ],
+   "type": "object"
+  },
+  "orders_search": {
+   "additionalProperties": false,
+   "properties": {
+    "customer": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "customer"
+   ],
+   "type": "object"
+  },
+  "orders_update_address": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "address",
+    "idempotency_key",
+    "order_id"
+   ],
+   "type": "object"
+  },
+  "payments_get": {
+   "additionalProperties": false,
+   "properties": {
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "order_id"
+   ],
+   "type": "object"
+  },
+  "payments_issue_credit": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Minor units (pence, cent).",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "reason": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "idempotency_key",
+    "order_id",
+    "reason"
+   ],
+   "type": "object"
+  },
+  "payments_refund": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Minor units (pence, cent).",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "reason": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "idempotency_key",
+    "order_id",
+    "reason"
+   ],
+   "type": "object"
+  },
+  "policy_list": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "policy_read": {
+   "additionalProperties": false,
+   "properties": {
+    "page_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "page_id"
+   ],
+   "type": "object"
+  },
+  "subscription_cancel": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "subscription_id"
+   ],
+   "type": "object"
+  },
+  "subscription_pause": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "until_week": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "subscription_id",
+    "until_week"
+   ],
+   "type": "object"
+  },
+  "subscription_skip": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "week": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "subscription_id",
+    "week"
+   ],
+   "type": "object"
+  },
+  "subscription_swap": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "meal": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "meal",
+    "subscription_id"
+   ],
+   "type": "object"
+  },
+  "teamchat_get_approval": {
+   "additionalProperties": false,
+   "properties": {
+    "approval_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "approval_id"
+   ],
+   "type": "object"
+  },
+  "teamchat_post": {
+   "additionalProperties": false,
+   "properties": {
+    "channel": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "text": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "channel",
+    "idempotency_key",
+    "text"
+   ],
+   "type": "object"
+  },
+  "teamchat_request_approval": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Minor units.",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "channel": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "reason": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subject": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "channel",
+    "idempotency_key",
+    "reason",
+    "subject"
+   ],
+   "type": "object"
+  }
+ }
+}

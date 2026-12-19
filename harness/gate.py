@@ -76,8 +76,8 @@ class Gate:
         problems = scan(src)
         if problems:
             reasons.append("safety scan: " + "; ".join(problems[:5]))
-        covered = {c.get("rule") for c in checks}
-        uncovered = [r.id for r in mold.rules if r.type == "decision" and r.id not in covered]
+        covered = {p.strip() for c in checks for p in str(c.get("rule") or "").split(",") if p.strip()}
+        uncovered = [r.id for r in mold.rules if r.id not in covered]
         if uncovered:
             reasons.append("rules without a check: " + ", ".join(uncovered))
         res = run_checks(rules_path, checks_path, self.k) if not problems else {"cases": [], "load_error": "scan failed"}
@@ -98,7 +98,7 @@ class Gate:
                "reasons": reasons, "k": self.k, "checks": len(checks),
                "money_checks": sum(bool(c.get("money")) for c in checks),
                "uncovered_rules": uncovered,
-               "rules_without_check_by_design": {r.id: r.type for r in mold.rules if r.type != "decision" and r.id not in covered}, "failing_rules": sorted({c["rule"] for c in failing if c.get("rule")}),
+               "rules_without_check_by_design": {}, "failing_rules": sorted({c["rule"] for c in failing if c.get("rule")}),
                "failing_checks": [c["id"] for c in failing], "disputed_checks": doc.get("disputed", []),
                "failure_notes": {c["id"]: c["failures"][:2] for c in failing[:40]},
                "failure_kinds": failure_kinds(failing), "weak_checks_only": bool(reasons) and not failing and not uncovered and not problems and not res.get("load_error"), "money_flaky": money_flaky,

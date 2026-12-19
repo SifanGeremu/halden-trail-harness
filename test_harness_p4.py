@@ -138,6 +138,13 @@ class GateTests(Base):
         self.assertFalse(out["ok"])
         self.assertIn("D-hand-off", out["verdict"]["uncovered_rules"])
 
+    def test_metric_rule_without_a_check_blocks_release(self):
+        mold = Mold("toy-shop", 1, list(MOLD.rules) + [
+            Rule("M1", "Most orders finish without a person.", "owner:q3", type="metric")])
+        out = self.pipe([GOOD], STRONG).run(mold)
+        self.assertFalse(out["ok"])
+        self.assertIn("M1", out["verdict"]["uncovered_rules"])
+
     def test_checks_that_assert_nothing_are_caught_by_mutation(self):
         out = self.pipe([GOOD], NO_BOUNDARY).run(MOLD)
         self.assertFalse(out["ok"])

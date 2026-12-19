@@ -6,7 +6,7 @@ Larkspur Pantry.
 
 - [DESIGN.md](DESIGN.md): how it works
 - [RELEASES.md](RELEASES.md), [RESULTS.md](RESULTS.md): versions, cost and time, generated from the records
-- [TRACE.md](TRACE.md): each Larkspur rule to its logged answer, each release to its issue and ledger row, each rule to its checks
+- [TRACE.md](TRACE.md): each rule to its logged answer, each release to its issue and ledger row, each rule to its checks
 - [CLAIMS.md](CLAIMS.md): what is claimed, the file behind each claim, and the known gaps
 
 ## Start it
@@ -27,6 +27,7 @@ GITHUB_OWNER=...                  # where product repositories are created
 ./run_openai.sh           # the front door, with the spending limits set in the script
 python3 -m harness.resume <order_id>   # continue a build after a restart
 python3 -m harness.export_records      # rebuild RELEASES.md, RESULTS.md and the record folders from var/
+python3 -m harness.trace               # rebuild TRACE.md from conversations, molds, ledger and gate records
 ```
 
 A file named `STOP` stops model calls and new money actions. See `harness/budget.py`.
@@ -52,5 +53,6 @@ for f in test_*.py; do python3 -m unittest "$f"; done
 - Published ideas, implemented here: mutation testing (DeMillo et al. 1978), holdout checks (McCarthy 2026),
   blue-green release (Fowler 2010).
 - The code was written with AI coding assistants (Claude Code), directed by Sifan Geremu.
+- The harness repository was created by hand. Product repositories, issues and release commits are created by the harness GitHub App (`sifandev-delivery-harness[bot]`).
 - `policy.py` and `app_template/reference/halden/` are the hand-specified Halden Trail rules from the worked
   example, not output of the pipeline.

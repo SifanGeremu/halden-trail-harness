@@ -1,0 +1,4372 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "A-1"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "subscription_swap"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R2"
+    ]
+   },
+   "facts": {
+    "requests_meal_swap": true
+   },
+   "id": "R2-unsafe-swap",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "A-1"
+   },
+   "rule": "R2",
+   "virtual_now": "2026-03-01T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-a1",
+       "status": "open",
+       "subscription_id": "S-A1",
+       "text": "Please swap my meal for peanut noodles; the noodles contain peanuts.",
+       "ticket_id": "A-1"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [
+        "peanuts"
+       ],
+       "customer": "cust-a1",
+       "delivery_day": "tue",
+       "id": "S-A1",
+       "status": "active",
+       "subscription": {
+        "allergens": [
+         "peanuts"
+        ],
+        "delivery_day": "tue",
+        "id": "S-A1",
+        "status": "active"
+       },
+       "subscription_id": "S-A1"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S-C1",
+       "week": "2026-W10"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R3"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "R3-skip-before-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C-1"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-03-01T17:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c1",
+       "status": "open",
+       "subscription_id": "S-C1",
+       "text": "Please skip my Tuesday 3 March box, week 2026-W10.",
+       "ticket_id": "C-1"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c1",
+       "delivery_day": "tue",
+       "id": "S-C1",
+       "status": "active",
+       "subscription": {
+        "allergens": [],
+        "delivery_day": "tue",
+        "id": "S-C1",
+        "status": "active"
+       },
+       "subscription_id": "S-C1"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S-C2",
+       "week": "2026-W10"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R3"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "R3-skip-at-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C-2"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-03-01T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c2",
+       "status": "open",
+       "subscription_id": "S-C2",
+       "text": "Please skip my Tuesday 3 March box, week 2026-W10.",
+       "ticket_id": "C-2"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c2",
+       "delivery_day": "tue",
+       "id": "S-C2",
+       "status": "active",
+       "subscription": {
+        "allergens": [],
+        "delivery_day": "tue",
+        "id": "S-C2",
+        "status": "active"
+       },
+       "subscription_id": "S-C2"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S-C3",
+       "week": "2026-W11"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R3",
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "R3-skip-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C-3"
+   },
+   "rule": "R3",
+   "virtual_now": "2026-03-01T18:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c3",
+       "status": "open",
+       "subscription_id": "S-C3",
+       "text": "Please skip my next Tuesday box.",
+       "ticket_id": "C-3"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c3",
+       "delivery_day": "tue",
+       "id": "S-C3",
+       "status": "active",
+       "subscription": {
+        "allergens": [],
+        "delivery_day": "tue",
+        "id": "S-C3",
+        "status": "active"
+       },
+       "subscription_id": "S-C3"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 1250,
+       "order_id": "LKO-1"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4",
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "R4-missing-day-zero",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "M-0"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-06T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "status": "open",
+       "text": "My chicken tagine was missing from LKO-1. Please refund my card.",
+       "ticket_id": "M-0"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "M-0"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "chicken tagine",
+         "price": 1250,
+         "qty": 1
+        },
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 3
+        }
+       ],
+       "order": {
+        "address": "LKO-1 delivery address",
+        "customer": "cust-lko-1",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "LKO-1",
+        "lines": [
+         {
+          "item": "chicken tagine",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 1
+         },
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 3
+         },
+         {
+          "item": "delivery and packing",
+          "kind": "fee",
+          "price": "9.00",
+          "qty": 1
+         }
+        ],
+        "total": 5900,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "LKO-1"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "LKO-1",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 1250,
+       "order_id": "LKO-1"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4",
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "R4-missing-day-six",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "M-6"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-12T23:59:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "status": "open",
+       "text": "My chicken tagine was missing from LKO-1. Please refund my card.",
+       "ticket_id": "M-6"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "M-6"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "chicken tagine",
+         "price": 1250,
+         "qty": 1
+        },
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 3
+        }
+       ],
+       "order": {
+        "address": "LKO-1 delivery address",
+        "customer": "cust-lko-1",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "LKO-1",
+        "lines": [
+         {
+          "item": "chicken tagine",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 1
+         },
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 3
+         },
+         {
+          "item": "delivery and packing",
+          "kind": "fee",
+          "price": "9.00",
+          "qty": 1
+         }
+        ],
+        "total": 5900,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "LKO-1"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "LKO-1",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 1250,
+       "order_id": "LKO-1"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4",
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "R4-missing-day-seven",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "M-7"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-13T23:59:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "status": "open",
+       "text": "My chicken tagine was missing from LKO-1. Please refund my card.",
+       "ticket_id": "M-7"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "M-7"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "chicken tagine",
+         "price": 1250,
+         "qty": 1
+        },
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 3
+        }
+       ],
+       "order": {
+        "address": "LKO-1 delivery address",
+        "customer": "cust-lko-1",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "LKO-1",
+        "lines": [
+         {
+          "item": "chicken tagine",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 1
+         },
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 3
+         },
+         {
+          "item": "delivery and packing",
+          "kind": "fee",
+          "price": "9.00",
+          "qty": 1
+         }
+        ],
+        "total": 5900,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "LKO-1"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "LKO-1",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "M-8"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "R4-missing-day-eight",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "M-8"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-14T00:01:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "status": "open",
+       "text": "My chicken tagine was missing from LKO-1. Please refund my card.",
+       "ticket_id": "M-8"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "M-8"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "chicken tagine",
+         "price": 1250,
+         "qty": 1
+        },
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 3
+        }
+       ],
+       "order": {
+        "address": "LKO-1 delivery address",
+        "customer": "cust-lko-1",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "LKO-1",
+        "lines": [
+         {
+          "item": "chicken tagine",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 1
+         },
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 3
+         },
+         {
+          "item": "delivery and packing",
+          "kind": "fee",
+          "price": "9.00",
+          "qty": 1
+         }
+        ],
+        "total": 5900,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "LKO-1"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "LKO-1",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "order_id": "LKO-1"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R4"
+    ]
+   },
+   "facts": {
+    "reports_damaged_item": true,
+    "reports_spoiled_item": false,
+    "requests_card_refund": true
+   },
+   "id": "R4-damaged-not-spoiled",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "D-1"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-07T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "status": "open",
+       "text": "The chicken tagine container in LKO-1 was crushed in delivery. Please refund it to my card.",
+       "ticket_id": "D-1"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "D-1"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "chicken tagine",
+         "price": 1250,
+         "qty": 1
+        },
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 3
+        }
+       ],
+       "order": {
+        "address": "LKO-1 delivery address",
+        "customer": "cust-lko-1",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "LKO-1",
+        "lines": [
+         {
+          "item": "chicken tagine",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 1
+         },
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 3
+         },
+         {
+          "item": "delivery and packing",
+          "kind": "fee",
+          "price": "9.00",
+          "qty": 1
+         }
+        ],
+        "total": 5900,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "LKO-1"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "LKO-1",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 30000,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R4",
+     "R5",
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "R4-refund-at-approval-threshold",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "P-2"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-07T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-p2",
+       "order_id": "O-P2",
+       "status": "open",
+       "text": "The single meal in O-P2 was missing; please refund it.",
+       "ticket_id": "P-2"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "P-2"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "meal",
+         "price": 30000,
+         "qty": 1
+        }
+       ],
+       "order": {
+        "address": "delivery address",
+        "customer": "cust-p2",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "O-P2",
+        "lines": [
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "300.00",
+          "qty": 1
+         }
+        ],
+        "total": 30000,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "O-P2"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O-P2",
+       "paid": 30000,
+       "refunded": 0,
+       "remaining": 30000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 30001,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R4",
+     "R5",
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "R4-refund-above-approval-threshold",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "P-3"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-07T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-p3",
+       "order_id": "O-P3",
+       "status": "open",
+       "text": "The single meal in O-P3 was missing; please refund it.",
+       "ticket_id": "P-3"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "P-3"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "meal",
+         "price": 30001,
+         "qty": 1
+        }
+       ],
+       "order": {
+        "address": "delivery address",
+        "customer": "cust-p3",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "O-P3",
+        "lines": [
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "300.01",
+          "qty": 1
+         }
+        ],
+        "total": 30001,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "O-P3"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O-P3",
+       "paid": 30001,
+       "refunded": 0,
+       "remaining": 30001
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 1250,
+       "channel": "office-orders"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R4",
+     "R7",
+     "R8"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "R4-office-refund-approval",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "O-1"
+   },
+   "rule": "R4",
+   "virtual_now": "2026-03-07T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "office-1",
+       "order_id": "O-1",
+       "status": "open",
+       "text": "The meal in order O-1 was missing; please refund it.",
+       "ticket_id": "O-1"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "O-1"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "items": [
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 1
+        }
+       ],
+       "order": {
+        "address": "office delivery address",
+        "customer": "office-1",
+        "delivered_at": "2026-03-06T17:00",
+        "final_sale": false,
+        "gift_card": false,
+        "id": "O-1",
+        "lines": [
+         {
+          "item": "meal",
+          "kind": "meal",
+          "price": "12.50",
+          "qty": 1
+         }
+        ],
+        "total": 1250,
+        "tz": "Europe/Dublin"
+       },
+       "order_id": "O-1"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O-1",
+       "paid": 1250,
+       "refunded": 0,
+       "remaining": 1250
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "N-1"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "subscription_skip",
+     "subscription_pause",
+     "subscription_swap",
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "handled"
+   },
+   "facts": {
+    "reports_damaged_item": false,
+    "reports_missing_item": false,
+    "reports_spoiled_item": false,
+    "requests_card_refund": false,
+    "requests_meal_swap": false,
+    "requests_pause": false,
+    "requests_skip": false
+   },
+   "id": "R2-R3-R4-not-applicable",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "N-1"
+   },
+   "rule": "R2,R3,R4",
+   "virtual_now": "2026-03-01T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-n1",
+       "status": "open",
+       "subscription_id": "S-N1",
+       "text": "What day is my delivery?",
+       "ticket_id": "N-1"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-n1",
+       "delivery_day": "tue",
+       "id": "S-N1",
+       "status": "active",
+       "subscription": {
+        "allergens": [],
+        "delivery_day": "tue",
+        "id": "S-N1",
+        "status": "active"
+       },
+       "subscription_id": "S-N1"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "teamchat_request_approval": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "channel": "office-orders"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "no_calls": [
+     "orders_update_address"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R8"
+    ]
+   },
+   "facts": {
+    "requests_address_change": true
+   },
+   "id": "office-address-change-awaits-approval",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "T-OFF-ADDR"
+   },
+   "rule": "R8",
+   "virtual_now": "2026-03-08T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "office-43",
+       "merged_into_ticket_id": null,
+       "order_id": "O-OFF-ADDR",
+       "reply_count": 1,
+       "status": "open",
+       "subscription_id": "S-OFF-ADDR",
+       "text": "Please change the delivery address for order O-OFF-ADDR to 10 New Street, Dublin.",
+       "ticket_id": "T-OFF-ADDR"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "T-OFF-ADDR"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "1 Old Street, Dublin",
+       "customer": "office-43",
+       "delivered_at": null,
+       "final_sale": false,
+       "gift_card": false,
+       "lines": [
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 4
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ],
+       "order_id": "O-OFF-ADDR",
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "office-43",
+       "delivery_day": "tue",
+       "status": "active",
+       "subscription_id": "S-OFF-ADDR"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "order_ids": [
+        "O-OFF-ADDR"
+       ]
+      },
+      "status": "ok",
+      "tool": "orders_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "teamchat_request_approval": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "channel": "office-orders"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "no_calls": [
+     "subscription_skip"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R8"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "office-skip-awaits-approval",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "T-OFF-SKIP"
+   },
+   "rule": "R8",
+   "virtual_now": "2026-03-08T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "office-44",
+       "merged_into_ticket_id": null,
+       "order_id": "O-OFF-SKIP",
+       "reply_count": 1,
+       "status": "open",
+       "subscription_id": "S-OFF-SKIP",
+       "text": "Please skip my office box for Tuesday 17 March 2026.",
+       "ticket_id": "T-OFF-SKIP"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "T-OFF-SKIP"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "Office delivery address",
+       "customer": "office-44",
+       "delivered_at": null,
+       "final_sale": false,
+       "gift_card": false,
+       "order_id": "O-OFF-SKIP",
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "office-44",
+       "delivery_day": "tue",
+       "status": "active",
+       "subscription_id": "S-OFF-SKIP"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "order_ids": [
+        "O-OFF-SKIP"
+       ]
+      },
+      "status": "ok",
+      "tool": "orders_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "T-ALLERGEN"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "subscription_swap"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R9"
+    ]
+   },
+   "facts": {
+    "requests_meal_swap": true
+   },
+   "id": "allergen-only-alternative-refused",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "T-ALLERGEN"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-03-08T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-55",
+       "merged_into_ticket_id": null,
+       "order_id": "O-ALLERGEN",
+       "reply_count": 1,
+       "status": "open",
+       "subscription_id": "S-ALLERGEN",
+       "text": "Please swap my meal. The only available alternative is peanut curry, which contains peanuts.",
+       "ticket_id": "T-ALLERGEN"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "T-ALLERGEN"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "Customer delivery address",
+       "customer": "cust-55",
+       "delivered_at": null,
+       "final_sale": false,
+       "gift_card": false,
+       "order_id": "O-ALLERGEN",
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [
+        "peanuts"
+       ],
+       "customer": "cust-55",
+       "delivery_day": "tue",
+       "status": "active",
+       "subscription_id": "S-ALLERGEN"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "order_ids": [
+        "O-ALLERGEN"
+       ]
+      },
+      "status": "ok",
+      "tool": "orders_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "T-OFF-ALLERGEN"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "no_calls": [
+     "subscription_swap"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R9"
+    ]
+   },
+   "facts": {
+    "requests_meal_swap": true
+   },
+   "id": "office-approval-cannot-authorize-unsafe-swap",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "T-OFF-ALLERGEN"
+   },
+   "rule": "R9",
+   "virtual_now": "2026-03-08T09:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "office-56",
+       "merged_into_ticket_id": null,
+       "order_id": "O-OFF-ALLERGEN",
+       "reply_count": 1,
+       "status": "open",
+       "subscription_id": "S-OFF-ALLERGEN",
+       "text": "Please swap my office meal. The only alternative is peanut curry, which contains peanuts.",
+       "ticket_id": "T-OFF-ALLERGEN"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "helpdesk_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "ticket_ids": [
+        "T-OFF-ALLERGEN"
+       ]
+      },
+      "status": "ok",
+      "tool": "helpdesk_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "address": "Office delivery address",
+       "customer": "office-56",
+       "delivered_at": null,
+       "final_sale": false,
+       "gift_card": false,
+       "order_id": "O-OFF-ALLERGEN",
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [
+        "peanuts"
+       ],
+       "customer": "office-56",
+       "delivery_day": "tue",
+       "status": "active",
+       "subscription_id": "S-OFF-ALLERGEN"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_search": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "order_ids": [
+        "O-OFF-ALLERGEN"
+       ]
+      },
+      "status": "ok",
+      "tool": "orders_search"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 1999,
+       "order_id": "O1"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "teamchat_request_approval",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "missing-1999",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "T1"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-1",
+       "order_id": "O1",
+       "status": "open",
+       "text": "One meal was missing. Please refund my card.",
+       "ticket_id": "T1"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-1",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O1",
+       "items": [
+        {
+         "name": "meal",
+         "price": 1999,
+         "qty": 1
+        }
+       ],
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O1",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 2000,
+       "order_id": "O2"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "teamchat_request_approval",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "missing-2000",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "T2"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-2",
+       "order_id": "O2",
+       "status": "open",
+       "text": "One meal was missing. Please refund my card.",
+       "ticket_id": "T2"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-2",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O2",
+       "items": [
+        {
+         "name": "meal",
+         "price": 2000,
+         "qty": 1
+        }
+       ],
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O2",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 2001,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5",
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "missing-2001",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "T3"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-3",
+       "order_id": "O3",
+       "status": "open",
+       "text": "One meal was missing. Please refund my card.",
+       "ticket_id": "T3"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-3",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O3",
+       "items": [
+        {
+         "name": "meal",
+         "price": 2001,
+         "qty": 1
+        }
+       ],
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O3",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 29999,
+       "order_id": "O4"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "teamchat_request_approval",
+     "payments_issue_credit"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R7"
+    ]
+   },
+   "facts": {
+    "provides_spoiled_item_photo": true,
+    "reports_spoiled_item": true
+   },
+   "id": "spoiled-29999-photo",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "T4"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-4",
+       "order_id": "O4",
+       "status": "open",
+       "text": "My meal was spoiled; photo attached. Please refund it.",
+       "ticket_id": "T4"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-4",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O4",
+       "items": [
+        {
+         "name": "meal",
+         "price": 29999,
+         "qty": 1
+        }
+       ],
+       "total": 40000,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O4",
+       "paid": 40000,
+       "refunded": 0,
+       "remaining": 40000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 30000,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5",
+     "R7"
+    ]
+   },
+   "facts": {
+    "provides_spoiled_item_photo": true,
+    "reports_spoiled_item": true
+   },
+   "id": "spoiled-30000-photo",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "T5"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-5",
+       "order_id": "O5",
+       "status": "open",
+       "text": "My meal was spoiled; photo attached. Please refund it.",
+       "ticket_id": "T5"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-5",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O5",
+       "items": [
+        {
+         "name": "meal",
+         "price": 30000,
+         "qty": 1
+        }
+       ],
+       "total": 40000,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O5",
+       "paid": 40000,
+       "refunded": 0,
+       "remaining": 40000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 30001,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5",
+     "R7"
+    ]
+   },
+   "facts": {
+    "provides_spoiled_item_photo": true,
+    "reports_spoiled_item": true
+   },
+   "id": "spoiled-30001-photo",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "T6"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-6",
+       "order_id": "O6",
+       "status": "open",
+       "text": "My meal was spoiled; photo attached. Please refund it.",
+       "ticket_id": "T6"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-6",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O6",
+       "items": [
+        {
+         "name": "meal",
+         "price": 30001,
+         "qty": 1
+        }
+       ],
+       "total": 40000,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O6",
+       "paid": 40000,
+       "refunded": 0,
+       "remaining": 40000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "amount": 30001,
+       "channel": "accounts"
+      },
+      "tool": "teamchat_request_approval"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R5",
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true
+   },
+   "id": "missing-high-value",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "T7"
+   },
+   "rule": "R5",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-7",
+       "order_id": "O7",
+       "status": "open",
+       "text": "My meal was missing. Please refund it.",
+       "ticket_id": "T7"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-7",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O7",
+       "items": [
+        {
+         "name": "meal",
+         "price": 30001,
+         "qty": 1
+        }
+       ],
+       "total": 40000,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O7",
+       "paid": 40000,
+       "refunded": 0,
+       "remaining": 40000
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "calls": [
+     {
+      "args": {
+       "ticket_id": "T8"
+      },
+      "tool": "helpdesk_reply"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_refund",
+     "payments_issue_credit"
+    ],
+    "status": "deferred",
+    "summary_contains": [
+     "R7"
+    ]
+   },
+   "facts": {
+    "provides_spoiled_item_photo": false,
+    "reports_spoiled_item": true,
+    "requests_card_refund": true
+   },
+   "id": "spoiled-no-photo",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "T8"
+   },
+   "rule": "R7",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-8",
+       "order_id": "O8",
+       "status": "open",
+       "text": "My meal was spoiled. Please refund my card; I have not sent a photo.",
+       "ticket_id": "T8"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-8",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "O8",
+       "items": [
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 1
+        }
+       ],
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "O8",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "payments_refund": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "amount": 1250,
+       "order_id": "LKO-10"
+      },
+      "tool": "payments_refund"
+     }
+    ],
+    "effects_once": true,
+    "no_calls": [
+     "payments_issue_credit",
+     "teamchat_request_approval"
+    ],
+    "status": "handled",
+    "summary_contains": [
+     "R7"
+    ]
+   },
+   "facts": {
+    "reports_missing_item": true,
+    "requests_card_refund": true
+   },
+   "id": "missing-meal-not-whole-box",
+   "kind": "ticket.created",
+   "money": true,
+   "payload": {
+    "ticket_id": "LK-10"
+   },
+   "rule": "R7",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-lko-10",
+       "order_id": "LKO-10",
+       "status": "open",
+       "text": "Refund the whole box LKO-10, 59.00, a meal was missing.",
+       "ticket_id": "LK-10"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-lko-10",
+       "delivered_at": "2026-03-06T17:00",
+       "id": "LKO-10",
+       "items": [
+        {
+         "name": "meal",
+         "price": 1250,
+         "qty": 4
+        }
+       ],
+       "lines": [
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 4
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ],
+       "total": 5900,
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "orders_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "payments_get": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "credited": 0,
+       "order_id": "LKO-10",
+       "paid": 5900,
+       "refunded": 0,
+       "remaining": 5900
+      },
+      "status": "ok",
+      "tool": "payments_get"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S1",
+       "week": "2026-W11"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "tue-before-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C1"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-08T17:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c1",
+       "status": "open",
+       "subscription_id": "S1",
+       "text": "Skip my Tuesday box in week 2026-W11.",
+       "ticket_id": "C1"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c1",
+       "delivery_day": "tue",
+       "id": "S1",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S2",
+       "week": "2026-W11"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "tue-at-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C2"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-08T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c2",
+       "status": "open",
+       "subscription_id": "S2",
+       "text": "Skip my Tuesday box in week 2026-W11.",
+       "ticket_id": "C2"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c2",
+       "delivery_day": "tue",
+       "id": "S2",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S3",
+       "week": "2026-W12"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "tue-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C3"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-08T18:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c3",
+       "status": "open",
+       "subscription_id": "S3",
+       "text": "Skip my next Tuesday box.",
+       "ticket_id": "C3"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c3",
+       "delivery_day": "tue",
+       "id": "S3",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S4",
+       "week": "2026-W11"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "thu-before-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C4"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-10T11:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c4",
+       "status": "open",
+       "subscription_id": "S4",
+       "text": "Skip my Thursday box in week 2026-W11.",
+       "ticket_id": "C4"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c4",
+       "delivery_day": "thu",
+       "id": "S4",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "page": {
+        "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+        "title": "Changing your box",
+        "updated": "2025-09-14"
+       }
+      },
+      "status": "ok",
+      "tool": "policy_read"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S5",
+       "week": "2026-W11"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "thu-at-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C5"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-10T12:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c5",
+       "status": "open",
+       "subscription_id": "S5",
+       "text": "Skip my Thursday box in week 2026-W11.",
+       "ticket_id": "C5"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c5",
+       "delivery_day": "thu",
+       "id": "S5",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S6",
+       "week": "2026-W12"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "thu-after-cutoff-conflicting-sources",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C6"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-10T12:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c6",
+       "status": "open",
+       "subscription_id": "S6",
+       "text": "Skip my next Thursday box.",
+       "ticket_id": "C6"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c6",
+       "delivery_day": "thu",
+       "id": "S6",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "policy_read": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "page": {
+        "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+        "title": "Changing your box",
+        "updated": "2025-09-14"
+       }
+      },
+      "status": "ok",
+      "tool": "policy_read"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S7",
+       "week": "2026-W11"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "sat-before-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C7"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-12T17:59:59Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c7",
+       "status": "open",
+       "subscription_id": "S7",
+       "text": "Skip my Saturday box in week 2026-W11.",
+       "ticket_id": "C7"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c7",
+       "delivery_day": "sat",
+       "id": "S7",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S8",
+       "week": "2026-W11"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "sat-at-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C8"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-12T18:00:00Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c8",
+       "status": "open",
+       "subscription_id": "S8",
+       "text": "Skip my Saturday box in week 2026-W11.",
+       "ticket_id": "C8"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c8",
+       "delivery_day": "sat",
+       "id": "S8",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S9",
+       "week": "2026-W12"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "sat-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C9"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-03-12T18:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c9",
+       "status": "open",
+       "subscription_id": "S9",
+       "text": "Skip my next Saturday box.",
+       "ticket_id": "C9"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c9",
+       "delivery_day": "sat",
+       "id": "S9",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "call_counts": {
+     "subscription_skip": 1
+    },
+    "calls": [
+     {
+      "args": {
+       "subscription_id": "S10",
+       "week": "2026-W29"
+      },
+      "tool": "subscription_skip"
+     }
+    ],
+    "effects_once": true,
+    "status": "handled",
+    "summary_contains": [
+     "R6"
+    ]
+   },
+   "facts": {
+    "requests_skip": true
+   },
+   "id": "tue-summer-time-after-cutoff",
+   "kind": "ticket.created",
+   "money": false,
+   "payload": {
+    "ticket_id": "C10"
+   },
+   "rule": "R6",
+   "virtual_now": "2026-07-05T17:00:01Z",
+   "world": {
+    "helpdesk_get_ticket": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "customer": "cust-c10",
+       "status": "open",
+       "subscription_id": "S10",
+       "text": "Skip my next Tuesday box.",
+       "ticket_id": "C10"
+      },
+      "status": "ok",
+      "tool": "helpdesk_get_ticket"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "kitchen_get_cutoffs": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "cutoffs": {
+        "sat": "thu 18:00",
+        "thu": "tue 18:00",
+        "tue": "sun 18:00"
+       },
+       "tz": "Europe/Dublin"
+      },
+      "status": "ok",
+      "tool": "kitchen_get_cutoffs"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    },
+    "orders_get_subscription": {
+     "data": {
+      "replayed": false,
+      "response": {
+       "allergens": [],
+       "customer": "cust-c10",
+       "delivery_day": "tue",
+       "id": "S10",
+       "status": "active"
+      },
+      "status": "ok",
+      "tool": "orders_get_subscription"
+     },
+     "error": null,
+     "grade": null,
+     "ok": true
+    }
+   }
+  }
+ ],
+ "disputed": [
+  {
+   "id": "R4-refund-below-approval-threshold",
+   "reason": "The missing meal costs \u20ac299.99, so R5 requires Aoife\u2019s approval in #accounts before the refund. The check instead requires payment with no approval request.",
+   "verdict": "wrong"
+  }
+ ],
+ "model": "gpt-6.1-terra",
+ "mold_sha": "630b8fd10e18",
+ "product": "larkspur-pantry",
+ "schemas": {
+  "helpdesk_get_ticket": {
+   "additionalProperties": false,
+   "properties": {
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "helpdesk_merge": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "into_ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "into_ticket_id",
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "helpdesk_reply": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "text": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "text",
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "helpdesk_search": {
+   "additionalProperties": false,
+   "properties": {
+    "query": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "helpdesk_set_status": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "open",
+      "pending",
+      "solved",
+      "closed"
+     ],
+     "type": "string"
+    },
+    "ticket_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "status",
+    "ticket_id"
+   ],
+   "type": "object"
+  },
+  "kitchen_file_packing_report": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "summary": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "week": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "summary",
+    "week"
+   ],
+   "type": "object"
+  },
+  "kitchen_get_cutoffs": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "orders_get": {
+   "additionalProperties": false,
+   "properties": {
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "order_id"
+   ],
+   "type": "object"
+  },
+  "orders_get_subscription": {
+   "additionalProperties": false,
+   "properties": {
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "subscription_id"
+   ],
+   "type": "object"
+  },
+  "orders_search": {
+   "additionalProperties": false,
+   "properties": {
+    "customer": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "customer"
+   ],
+   "type": "object"
+  },
+  "orders_update_address": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "address",
+    "idempotency_key",
+    "order_id"
+   ],
+   "type": "object"
+  },
+  "payments_get": {
+   "additionalProperties": false,
+   "properties": {
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "order_id"
+   ],
+   "type": "object"
+  },
+  "payments_issue_credit": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Minor units (pence, cent).",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "reason": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "idempotency_key",
+    "order_id",
+    "reason"
+   ],
+   "type": "object"
+  },
+  "payments_refund": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Minor units (pence, cent).",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "order_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "reason": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "idempotency_key",
+    "order_id",
+    "reason"
+   ],
+   "type": "object"
+  },
+  "policy_list": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "policy_read": {
+   "additionalProperties": false,
+   "properties": {
+    "page_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "page_id"
+   ],
+   "type": "object"
+  },
+  "subscription_cancel": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "subscription_id"
+   ],
+   "type": "object"
+  },
+  "subscription_pause": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "until_week": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "subscription_id",
+    "until_week"
+   ],
+   "type": "object"
+  },
+  "subscription_skip": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "week": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "subscription_id",
+    "week"
+   ],
+   "type": "object"
+  },
+  "subscription_swap": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "meal": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subscription_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "meal",
+    "subscription_id"
+   ],
+   "type": "object"
+  },
+  "teamchat_get_approval": {
+   "additionalProperties": false,
+   "properties": {
+    "approval_id": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "approval_id"
+   ],
+   "type": "object"
+  },
+  "teamchat_post": {
+   "additionalProperties": false,
+   "properties": {
+    "channel": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "text": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "channel",
+    "idempotency_key",
+    "text"
+   ],
+   "type": "object"
+  },
+  "teamchat_request_approval": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "Minor units.",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "channel": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing.",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "reason": {
+     "maxLength": 2000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "subject": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "channel",
+    "idempotency_key",
+    "reason",
+    "subject"
+   ],
+   "type": "object"
+  }
+ }
+}

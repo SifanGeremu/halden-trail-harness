@@ -73,11 +73,12 @@ Cost and stage seconds are the sum of the run's ledger rows from the change's an
 
 | Change | Reason | Measured effect (ledger) |
 |---|---|---|
-| Examiner set to claude-opus-5-5 (`ledger/routing.jsonl`, Halden build) | The examiner must not be the builder's model | Not measured |
-| Builder gpt-6.1-terra to gpt-6.1-sol (during run 3) | Three terra builds in a row did not pass the gate. Sol builds also failed at the default bars | gpt-6.1-terra: 3 rows, $0.0738 and 150 s each; gpt-6.1-sol: 10 rows, $0.1767 and 147 s each |
-| Examiner gpt-6.1-sol to gpt-6.1-terra (during run 3) | Keep the examiner different from the new builder | gpt-6.1-sol: 1 rows, $0.4194 and 297 s each; gpt-6.1-terra: 7 rows, $0.1208 and 146 s each |
-| Run 4 kept that routing | Run 3 built and released with it | gpt-6.1-sol: 5 rows, $0.3139 and 215 s each; gpt-6.1-terra: 3 rows, $0.1156 and 216 s each |
+| examine claude-sonnet-5-5 to claude-opus-5-5 | run_p4: examiner differs from builder | n_before=0; effect cannot be measured. After: 3 rows, $0.6094 and 205 s each |
+| implement gpt-6.1-terra to gpt-6.1-sol (logged after the run) | Three terra builds in a row did not pass the gate. Sol builds also failed at the default bars. | before: 3 rows, $0.0738 and 150 s each; after: 10 rows, $0.1767 and 147 s each |
+| examine gpt-6.1-sol to gpt-6.1-terra (logged after the run) | Keep the examiner different from the new builder. | before: 1 rows, $0.4194 and 297 s each; after: 7 rows, $0.1208 and 146 s each |
+| implement set to gpt-6.1-sol (logged after the run) | Kept: run 3 built and released with it. | before: 5 rows, $0.3139 and 215 s each; after: 5 rows, $0.3139 and 215 s each |
+| examine set to gpt-6.1-terra (logged after the run) | Kept: run 3 built and released with it. | before: 3 rows, $0.1156 and 216 s each; after: 3 rows, $0.1156 and 216 s each |
 
-The last three rows were set with the variables in `run_openai.sh`, not through `Router.set_route`.
-They were written to `ledger/routing-after-run.jsonl` after the runs. The Halden examiner setting has no
-ledger rows from before it, so it has no effect to compare.
+Graded Larkspur routing changes were set with the variables in `run_openai.sh`, not through `Router.set_route`.
+They were written to `ledger/routing-after-run.jsonl` after the runs. The Halden examiner setting has
+`n_before=0`, so its effect cannot be measured. Later runs log every change through `Router.set_route`.

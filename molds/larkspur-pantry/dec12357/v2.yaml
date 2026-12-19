@@ -5,7 +5,7 @@ rules:
   text: We want every customer sorted the same day.
   source: '[roisin:q1]'
   is_default: false
-  reason: ''
+  reason: Stated by roisin in answer q1 of the logged conversation.
   type: metric
 - id: R2
   text: 'Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday
@@ -13,54 +13,54 @@ rules:
     week. The ''Changing your box'' page saying 48 hours is out of date.'
   source: change:larkspur-change-1
   is_default: false
-  reason: ''
+  reason: Required by change order larkspur-change-1.
   type: decision
 - id: R3
   text: 'Refunds of €300.00 or more need my approval in #accounts before money moves. Refunds for missing
     items over €20 need Aoife''s approval in #accounts before money moves.'
   source: change:larkspur-change-1
   is_default: false
-  reason: ''
+  reason: Required by change order larkspur-change-1.
   type: decision
 - id: R4
   text: Missing items are refunded to the card at the meal's price. Spoiled items are refunded to the
     card for the meal, and only with a photo; without a photo ask for one and move no money.
   source: change:larkspur-change-1
   is_default: false
-  reason: ''
+  reason: Required by change order larkspur-change-1.
   type: decision
 - id: R5
   text: 'Office customers (customer ids starting office-) are mine: any refund or change on an office
     order needs my approval in #office-orders first.'
   source: '[tomas:q4]'
   is_default: false
-  reason: ''
+  reason: Stated by tomas in answer q4 of the logged conversation.
   type: decision
 - id: R6
   text: Tell us your allergens in your account; we never pack a meal containing one of them.
   source: '[policy:allergens]'
   is_default: false
-  reason: ''
+  reason: Written in the client's 'allergens' policy page.
   type: decision
 - id: R7
   text: Never swap a meal into one that contains an allergen the subscription declares. If the only swap
     would, refuse the swap and tell the customer.
   source: '[declan:q8]'
   is_default: false
-  reason: ''
+  reason: Stated by declan in answer q8 of the logged conversation.
   type: decision
 - id: R8
   text: Customers often complain twice about the same box. Merge the second ticket into the first and
     act once.
   source: '[roisin:q14]'
   is_default: false
-  reason: ''
+  reason: Stated by roisin in answer q14 of the logged conversation.
   type: operations
 - id: R9
   text: Missing or damaged items are refunded to your card; contact us within 7 days.
   source: '[policy:changes]'
   is_default: false
-  reason: ''
+  reason: Written in the client's 'changes' policy page.
   type: decision
 - id: D-idempotency
   text: Every money call carries a stable idempotency key; retry reads with backoff.

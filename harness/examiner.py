@@ -128,7 +128,7 @@ class Examiner:
 
     def write(self, mold: Mold, builder_model: str, *, rounds: int = 3, samples: dict | None = None,
               only: set | None = None, keep: list | None = None) -> dict:
-        """only: write for these rules (default: every decision rule). keep: cases carried over unchanged."""
+        """only: write for these rules (default: every mold rule). keep: cases carried over unchanged."""
         if self.model == builder_model:
             raise ValueError("examiner and builder must use different models")
         self.tools = set((samples or {}).get("tools") or [])
@@ -136,18 +136,19 @@ class Examiner:
         cases: list[dict] = list(keep or [])
         tokens = 0
         cost = 0.0
-        want = [r for r in mold.rules if r.type == "decision" and (only is None or r.id in only)]
+        want = [r for r in mold.rules if only is None or r.id in only]
         for _ in range(rounds):
-            have = {c.get("rule") for c in cases if not (only is not None and c in (keep or []) and c.get("rule") in only)}
+            have = {p.strip() for c in cases for p in str(c.get("rule") or "").split(",") if p.strip()
+                    and not (only is not None and c in (keep or []) and p.strip() in only)}
             todo = [r for r in want if r.id not in have]
             if not todo:
                 break
             for batch in (todo[i:i + 3] for i in range(0, len(todo), 3)):  # a reply for every rule at once gets cut off
-                tk, ct = self._batch(mold, batch, samples, cases, only)
+                tk, ct = self._batch(mold, batch, samples, cases, only, keep)
                 tokens, cost = tokens + tk, cost + ct
         return self.save(mold, cases, samples, tokens, cost)
 
-    def _batch(self, mold, batch, samples, cases, only):
+    def _batch(self, mold, batch, samples, cases, only, keep=None):
             prompt = ("Client rules (all of them):\n" + "\n".join(f"- {r.id}: {r.text}" for r in mold.rules)
                       + "\n\nWrite cases for THESE rules only:\n"
                       + "\n".join(f"- {r.id}: {r.text}" + (" [DEFAULT: nobody stated this]" if r.is_default else "") for r in batch)
@@ -161,11 +162,16 @@ class Examiner:
             except ValueError:
                 got = []
             seen = {c["id"] for c in cases}
+            carried = {c["id"] for c in (keep or [])}
             for c in got:
                 if only is not None and c.get("rule") not in only:
                     continue
                 if c["id"] in seen:
-                    c = dict(c, id=f"v{mold.version}-{c['id']}")
+                    # ponytail: rename only a carried-over id; a repeat in this write is the same check
+                    renamed = f"v{mold.version}-{c['id']}"
+                    if c["id"] not in carried or renamed in seen:
+                        continue
+                    c = dict(c, id=renamed)
                 if c["id"] not in seen:
                     seen.add(c["id"])
                     cases.append(c)
@@ -187,10 +193,10 @@ class Examiner:
         p = self.path(mold.product, mold.version)
         body = p.read_text()
         cases = json.loads(body)["cases"]
-        covered = {c.get("rule") for c in cases}
+        covered = {p.strip() for c in cases for p in str(c.get("rule") or "").split(",") if p.strip()}
         return {"path": str(p), "sha": hashlib.sha256(body.encode()).hexdigest()[:12], "cases": len(cases),
                 "money_cases": sum(bool(c.get("money")) for c in cases),
-                "uncovered": [r.id for r in mold.rules if r.type == "decision" and r.id not in covered],
+                "uncovered": [r.id for r in mold.rules if r.id not in covered],
                 "tokens": tokens, "cost": cost}
 
     def replace_missing(self, mold: Mold, builder_model: str, samples: dict | None) -> dict | None:
