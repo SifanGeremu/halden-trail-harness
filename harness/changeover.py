@@ -91,7 +91,7 @@ def revise_mold(mold: Mold, doc: dict, order_id: str, version: int) -> Mold:
 class ChangeOver:
     def __init__(self, *, store, deployer: Deployer, pipeline: Pipeline, router: Router, ledger: Ledger, llm_for,
                  molds: str | Path = ROOT / "molds", releases: str | Path = ROOT / "releases",
-                 samples: dict | None = None, discovery=None, clock=time.time, report_retries: int = 3):
+                 samples: dict | None = None, discovery=None, clock=time.time, report_retries: int = 15):
         self.store, self.deployer, self.pipeline = store, deployer, pipeline
         self.router, self.ledger, self.llm_for = router, ledger, llm_for
         self.molds, self.releases = Path(molds), Path(releases)
@@ -172,7 +172,7 @@ class ChangeOver:
                 err = exc
                 if not getattr(exc, "retryable", True):
                     break
-                time.sleep(min(2 ** attempt, 4))
+                time.sleep(min(2 ** attempt, 20))
         raise ChangeError(f"report_change_live failed: {err}")
 
     def _patch_from(self, product: str, live: int, d: dict) -> dict:

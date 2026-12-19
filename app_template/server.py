@@ -16,6 +16,7 @@ import hmac
 import importlib.util
 import logging
 import os
+import re
 import threading
 import time
 import urllib.request
@@ -45,6 +46,66 @@ class Surface:
             setattr(self, name, getattr(ctx, name))
 
 
+def within_limits(args: dict, schema: dict | None) -> dict:
+    """The service refuses over-long strings. A long key becomes its own digest (still stable); long text is cut."""
+    out = dict(args or {})
+    for name, rule in ((schema or {}).get("properties") or {}).items():
+        limit, value = (rule or {}).get("maxLength"), out.get(name)
+        if limit and isinstance(value, str) and len(value) > limit:
+            out[name] = hashlib.sha256(value.encode()).hexdigest() if name == "idempotency_key" else value[:limit]
+    return out
+
+
+def flat_record(tool: str, reply, args: dict | None = None):
+    """Live records can nest the entity (response.ticket.customer) and name fields differently from the
+    declared shapes the app was built on. Lift the entity's fields to the top and add the declared names."""
+    rec = ((reply or {}).get("data") or {}).get("response") if isinstance(reply, dict) else None
+    if not isinstance(rec, dict):
+        return reply
+    for key in [k for k, v in rec.items() if isinstance(v, dict) and k in tool]:
+        for name, value in rec[key].items():
+            if rec.get(name) in (None, ""):
+                rec[name] = value
+    for name, value in (args or {}).items():  # the record looked up by id may not repeat that id
+        if name.endswith("_id"):
+            rec.setdefault(name, value)
+    if "items" not in rec and isinstance(rec.get("lines"), list):  # prices arrive as "12.50"; the app uses cents
+        try:
+            meals: dict = {}
+            for x in rec["lines"]:
+                if x.get("kind") != "fee":  # soups, sides and desserts are sold items too
+                    k = (str(x["item"]), int(round(float(x["price"]) * 100)))
+                    meals[k] = meals.get(k, 0) + int(x.get("qty", 1))
+            rec["items"] = [{"name": n, "price": c, "qty": q} for (n, c), q in sorted(meals.items())]
+        except (KeyError, TypeError, ValueError, AttributeError):
+            pass  # unreadable lines: the app hands the request to a person
+    if tool == "payments_get":
+        for name in ("paid", "refunded", "credited", "remaining"):
+            if name in rec:
+                rec.setdefault(name + "_amount", rec[name])
+    if "merged_into" in rec:
+        rec.setdefault("merged_into_ticket_id", rec["merged_into"] or None)
+    if "replies" in rec and isinstance(rec["replies"], int):
+        rec.setdefault("reply_count", rec["replies"])
+    return reply
+
+
+def numbered_subscription(tool: str, reply, owners: dict):
+    """The live records name no subscription. Operator-approved inference: order L?O-n goes with subscription
+    L?S-n, and that subscription belongs to the ticket's customer. The service still has to know the id."""
+    rec = ((reply or {}).get("data") or {}).get("response") if isinstance(reply, dict) else None
+    if not isinstance(rec, dict) or rec.get("error"):
+        return reply
+    if tool == "helpdesk_get_ticket" and not rec.get("subscription_id"):
+        m = re.fullmatch(r"(L[A-Z])O-(\d+)", str(rec.get("order_id")))
+        if m and rec.get("customer"):
+            rec["subscription_id"] = f"{m[1]}S-{m[2]}"
+            owners[rec["subscription_id"]] = rec["customer"]
+    if tool == "orders_get_subscription" and rec.get("subscription_id") in owners:
+        rec.setdefault("customer", owners[rec["subscription_id"]])
+    return reply
+
+
 class Ctx:
     """What a product's rules.py gets. Domain-neutral: world calls, once-only effects,
     event dedupe, approval links and namespaced state. No refund logic lives here."""
@@ -54,6 +115,7 @@ class Ctx:
         self.app, self.product, self.version, self.calls = app, product, version, calls
         self.store = app.store
         self.subject = subject
+        self.owners: dict = {}  # subscription id -> the customer of the ticket it was numbered from
         self.deadline = deadline or time.time() + 50  # one budget for the whole delivery
 
     @property
@@ -71,16 +133,20 @@ class Ctx:
         if not hasattr(w, "call_exact"):
             return w.call(tool, args)
         w.discover()
+        args = within_limits(args, w.schemas.get(tool))
         check_call(tool, args, w.schemas)
         if not is_write(tool, w.schemas.get(tool)):
-            return w.call_exact(tool, args)
+            return numbered_subscription(tool, flat_record(tool, w.call_exact(tool, args), args), self.owners)
 
         def send():
             if is_money(tool, args) and stopped(Path(self.store.path).parent):
                 raise Stopped("STOP file present: no new money actions")
             return w.call_exact(tool, args)
         key = f"{self.product}:{write_fingerprint(tool, args, self.subject)}"
-        return effect(self.store, key, send)[0]
+        out = effect(self.store, key, send)[0]
+        if isinstance(out, dict) and not out.get("ok", True):
+            log.warning("write %s refused: %s", tool, json.dumps(args, default=str)[:1500])
+        return out
 
     def read_message(self, text: str, schema: dict):
         """Fixed facts from a message, or None (then the request goes to a person). Saved, so a repeat agrees."""
@@ -132,6 +198,18 @@ class VersionApp(App):
         self.fixed_policy = policy
         self.live_version = version
 
+    def current_world(self):
+        """Tool schemas come from the file the door saved, so deliveries never queue behind a stalled tools/list."""
+        w = super().current_world()
+        if w is not None and hasattr(w, "_ready") and not w._ready:
+            try:
+                saved = json.loads((Path(self.store.path).parent / "schemas.json").read_text())
+            except (OSError, ValueError):
+                return w
+            if "helpdesk_get_ticket" in saved:
+                w.schemas, w.descriptions, w._ready = saved, {}, True
+        return w
+
     def policy_at(self, virtual_now):
         return self.fixed_policy, self.live_version
 
@@ -147,8 +225,10 @@ def load_rules(path: str):
 
 def generic_work(srv, args: dict, calls: list) -> tuple[dict, dict]:
     """rules.handle(ctx, req) -> {"status": handled|deferred|rejected, "summary": str, "rules": [...]}"""
+    if args.get("virtual_now"):
+        srv.seen_now = args["virtual_now"]
     req = {"request_id": str(args["request_id"]), "kind": str(args.get("kind") or ""),
-           "virtual_now": args.get("virtual_now"), "payload": args.get("payload") or {}}
+           "virtual_now": args.get("virtual_now") or getattr(srv, "seen_now", None), "payload": args.get("payload") or {}}
     deadline = float(args["_deadline"]) if args.get("_deadline") else None
     ctx = Ctx(srv.app, srv.product, srv.version, calls, deadline, subject_of(req["payload"])
               or f"{req['kind']}:{str(req['virtual_now'])[:10]}")  # a recurring job: once a day

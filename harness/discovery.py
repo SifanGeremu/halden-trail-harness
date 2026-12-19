@@ -56,6 +56,7 @@ CORE = [
     "What would a newcomer get wrong here?",
     "What work is not a customer message: scheduled jobs, reports, approvals, events from other systems?",
     "What must always go to a person, and what must never happen?",
+    "What should happen when a customer asks to change, pause or cancel something, and by when?",
 ]
 PLAN_SYSTEM = ("You plan interview questions for building an automation for a client you have never seen. "
                "Ask only about this client's work, in this client's words. Keep each question short and about ONE subject, "

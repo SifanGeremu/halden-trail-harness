@@ -7,6 +7,7 @@ PRACTICE copy, and feeds ids found in earlier responses into later calls.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -78,10 +79,22 @@ DECLARE = ("No real record could be read with the tools below. From each tool's 
            "minor units. Descriptions are summaries: the record of an order or purchase also has `items`, a list of objects with name and price. Output ONLY a JSON object {tool name: record}.")
 
 
+def live_records() -> dict:
+    """{tool: [{"args":..,"response":..}]} saved from a live shift, already in the shape the app is handed."""
+    path = Path(os.environ.get("HARNESS_LIVE_RECORDS") or Path(__file__).resolve().parent.parent / "var" / "live_records.json")
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
 def declare(ask, schemas: dict, descriptions: dict, captured: dict, out_dir: str | Path) -> dict:
     """One record shape, written once, for lookups that showed none: without it the builder and the examiner
     each guess field names, or the examiner writes nothing. ask(prompt, system) -> text."""
-    seen = captured.get("responses") or {}
+    seen = captured.setdefault("responses", {})
+    for tool, rows in live_records().items():  # a record read in an earlier shift beats a guessed shape
+        if tool in schemas and tool not in seen:
+            seen[tool] = rows
     # refused every id we had, or never called because we had none
     unread = set(captured.get("errors") or {}) | set(captured.get("not_called") or [])
     missing = sorted(t for t in unread if t not in seen and t in schemas)
