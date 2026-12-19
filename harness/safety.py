@@ -2,6 +2,8 @@
 catches exactly what the live service would refuse. Product-neutral."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 
 # Tools of the harness/world protocol. Generated code never calls these.
@@ -24,6 +26,32 @@ def is_write(tool: str, schema: dict | None = None) -> bool:
 
 def is_money(tool: str, args: dict) -> bool:
     return bool(MONEY_TOOL.search(tool)) or any(MONEY_KEY.search(str(k)) for k in (args or {}))
+
+
+FREE_TEXT = re.compile(r"reason|note|memo|comment|description|summary|message|text|body", re.I)
+PER_DELIVERY = {"request_id", "event_id", "delivery_id", "webhook_id", "timestamp", "virtual_now"}
+
+
+def subject_of(payload) -> str:
+    """What a delivery is about, stable when it is sent again under a new id. "" when nothing in the
+    payload says which piece of work this is (a job that carries only its name, or nothing)."""
+    if not isinstance(payload, dict):
+        return ""
+    for name in ("approval_id", "ticket_id"):
+        if payload.get(name):
+            return f"{name}:{payload[name]}"
+    rest = {k: v for k, v in payload.items() if k not in PER_DELIVERY}
+    return json.dumps(rest, sort_keys=True, default=str) if set(rest) - {"job"} else ""
+
+
+def write_fingerprint(tool: str, args: dict, subject: str) -> str:
+    """The idempotency key is left out, so code that derives it from the request id cannot pay twice.
+    For money, wording is left out too; for a reply or a note the wording is the action."""
+    money = is_money(tool, args)
+    same = {k: v for k, v in (args or {}).items()
+            if k != "idempotency_key" and not (money and FREE_TEXT.search(k))}
+    raw = json.dumps([tool, subject, same], sort_keys=True, default=str)
+    return "write:" + hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
 def _types(schema: dict) -> list[str]:

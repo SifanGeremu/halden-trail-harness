@@ -27,7 +27,7 @@ import json
 
 from door import App, Store, deliver_work, effect, envelope, store_json, parse_when
 from harness.budget import stopped
-from harness.safety import check_call, is_money, is_write
+from harness.safety import check_call, is_money, is_write, subject_of, write_fingerprint
 
 log = logging.getLogger("version")
 
@@ -49,9 +49,11 @@ class Ctx:
     """What a product's rules.py gets. Domain-neutral: world calls, once-only effects,
     event dedupe, approval links and namespaced state. No refund logic lives here."""
 
-    def __init__(self, app: App, product: str, version: int, calls: list, deadline: float | None = None):
+    def __init__(self, app: App, product: str, version: int, calls: list, deadline: float | None = None,
+                 subject: str = ""):
         self.app, self.product, self.version, self.calls = app, product, version, calls
         self.store = app.store
+        self.subject = subject
         self.deadline = deadline or time.time() + 50  # one budget for the whole delivery
 
     @property
@@ -70,9 +72,15 @@ class Ctx:
             return w.call(tool, args)
         w.discover()
         check_call(tool, args, w.schemas)
-        if is_write(tool, w.schemas.get(tool)) and is_money(tool, args) and stopped(Path(self.store.path).parent):
-            raise Stopped("STOP file present: no new money actions")
-        return w.call_exact(tool, args)
+        if not is_write(tool, w.schemas.get(tool)):
+            return w.call_exact(tool, args)
+
+        def send():
+            if is_money(tool, args) and stopped(Path(self.store.path).parent):
+                raise Stopped("STOP file present: no new money actions")
+            return w.call_exact(tool, args)
+        key = f"{self.product}:{write_fingerprint(tool, args, self.subject)}"
+        return effect(self.store, key, send)[0]
 
     def read_message(self, text: str, schema: dict):
         """Fixed facts from a message, or None (then the request goes to a person). Saved, so a repeat agrees."""
@@ -142,7 +150,8 @@ def generic_work(srv, args: dict, calls: list) -> tuple[dict, dict]:
     req = {"request_id": str(args["request_id"]), "kind": str(args.get("kind") or ""),
            "virtual_now": args.get("virtual_now"), "payload": args.get("payload") or {}}
     deadline = float(args["_deadline"]) if args.get("_deadline") else None
-    ctx = Ctx(srv.app, srv.product, srv.version, calls, deadline)
+    ctx = Ctx(srv.app, srv.product, srv.version, calls, deadline, subject_of(req["payload"])
+              or f"{req['kind']}:{str(req['virtual_now'])[:10]}")  # a recurring job: once a day
     try:
         out = srv.rules.handle(Surface(ctx), req) or {}
     except Stopped as exc:

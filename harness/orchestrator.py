@@ -80,7 +80,7 @@ class Harness:
 
     def _start_reader(self):
         if self.reader is None:
-            self.reader = ReaderServer(lambda: (self.llm(), models(self.llm())["small"]))
+            self.reader = ReaderServer(lambda: (self.llm().serving(), models(self.llm())["small"]))
         os.environ.update(self.reader.env())
 
     def _router(self, d: Path) -> Router:
@@ -128,7 +128,8 @@ class Harness:
         if samples_file.exists():
             captured = json.loads(samples_file.read_text())
         else:
-            captured = capture(world, tools, d)
+            said = json.loads((d / "discovery.json").read_text())["result"]
+            captured = capture(world, tools, d, hints=said)
         samples = for_prompt(captured, tools, world.descriptions)
 
         rules = d / "products" / product / "v1" / "rules.py"

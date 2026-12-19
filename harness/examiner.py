@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from harness.contract import CHECK_FORMAT
+from harness.contract import CHECK_FORMAT, STATUS_MEANINGS
 from harness.mold import Mold
 from harness.safety import problems
 
@@ -69,6 +69,39 @@ def valid_case(c, tools: set | None = None) -> bool:
     return True
 
 
+LISTING = re.compile(r"(^|_)(search|list|find)(_|$)")
+LOOKUP = re.compile(r"(^|_)(get|read|fetch)(_|$)")
+LOOKUPS = ("\n\nThe app reads real records, so every case's `world` MUST answer the reads it needs. A delivery payload "
+           "carries only ids: put the message text and other details in the record that id looks up, not only in "
+           "the payload. Script every lookup by an id in the payload, including in cases with earlier steps.")
+
+
+def unanswered(case: dict, schemas: dict) -> list[str]:
+    """Record lookups an app must make from the ids it is handed, which the check does not answer."""
+    payloads = [case.get("payload") or {}] + [s.get("payload") or {} for s in case.get("steps") or []]
+    out = []
+    for tool, schema in (schemas or {}).items():
+        need = (schema or {}).get("required") or []
+        if (LOOKUP.search(tool) and need and all(p.endswith("_id") for p in need) and tool not in (case.get("world") or {})
+                and any(all(p in payload for p in need) for payload in payloads)):
+            out.append(tool)
+    return out
+
+
+def with_empty_listings(case: dict, captured: dict) -> dict:
+    """A search the check says nothing about finds nothing, in the real response's shape."""
+    world = dict(case.get("world") or {})
+    for tool, rows in (captured or {}).items():
+        if tool in world or not LISTING.search(tool) or not rows:
+            continue
+        real = rows[0].get("response")
+        if isinstance(real, list):
+            world[tool] = []
+        elif isinstance(real, dict) and any(isinstance(v, list) for v in real.values()):
+            world[tool] = {k: [] if isinstance(v, list) else v for k, v in real.items()}
+    return dict(case, world=world)
+
+
 def prompt_view(samples: dict) -> dict:
     return {k: v for k, v in samples.items() if not k.startswith("_")}
 
@@ -84,8 +117,10 @@ class Examiner:
     def _accept(self, got: list, samples: dict | None) -> list:
         s = samples or {}
         names = {f["name"] for f in self.facts}
-        return [c for c in got if valid_case(c, self.tools)
-                and not invented(c, (s.get("captured_responses") or {}), s.get("_schemas") or {})
+        captured = s.get("captured_responses") or {}
+        return [with_empty_listings(c, captured) for c in got if valid_case(c, self.tools)
+                and not invented(c, captured, s.get("_schemas") or {})
+                and not unanswered(c, s.get("_schemas") or {})
                 and set(c.get("facts") or {}) <= names]
 
     def write(self, mold: Mold, builder_model: str, *, rounds: int = 3, samples: dict | None = None,
@@ -116,7 +151,7 @@ class Examiner:
                       + ("\n\nFACTS: " + json.dumps(mold.facts) if mold.facts else "")
                       + ("\n\nREAL service responses and tool parameters from the practice services. Every `world` response you write MUST use exactly these field names and units, and every asserted call arg must be a real parameter:\n"
                          + json.dumps(prompt_view(samples)) if samples else "")
-                      + "\n\n" + CHECK_FORMAT)
+                      + LOOKUPS + "\n\n" + STATUS_MEANINGS + "\n" + CHECK_FORMAT)
             rep = self.llm.complete(SYSTEM, prompt, self.model)
             try:
                 got = self._accept(_json(rep.text).get("cases", []), samples)
@@ -177,11 +212,12 @@ class Examiner:
                   + ".\nRules:\n" + "\n".join(f"- {r.id}: {r.text}" for r in mold.rules)
                   + "\nAdd cases with NEW ids at every boundary (exactly at, one below, one above each limit), for "
                     "each money amount, for cases where the rule must not fire, and assert the exact calls and amounts.\n"
-                  + CHECK_FORMAT)
+                  + LOOKUPS + "\n\n" + STATUS_MEANINGS + "\n" + CHECK_FORMAT)
         rep = self.llm.complete(SYSTEM, prompt, self.model)
         try:
             self.tools, self.facts = getattr(self, "tools", None), mold.facts
-            got = [c for c in _json(rep.text).get("cases", []) if valid_case(c, self.tools)]
+            got = [c for c in _json(rep.text).get("cases", [])
+                   if valid_case(c, self.tools) and not unanswered(c, doc.get("schemas") or {})]
         except ValueError:
             got = []
         seen = {c["id"] for c in doc["cases"]}
@@ -202,7 +238,9 @@ class Examiner:
         prompt = ("Client rules:\n" + "\n".join(f"- {r.id}: {r.text}" for r in mold.rules)
                   + "\n\nEvery independent build disagreed with these checks. For each, decide whether it is a FAITHFUL "
                     "consequence of the stated rules, or WRONG (contradicts a rule or invents behaviour) or AMBIGUOUS "
-                    "(the rules do not decide it). Output ONLY JSON: {\"verdicts\": [{\"id\": ..., \"verdict\": "
+                    "(the rules do not decide it). A status that contradicts the fixed status meanings below is WRONG, "
+                    "even where a rule sets a ticket's own status (that is a service call, not the handle() status).\n"
+                    + STATUS_MEANINGS + "Output ONLY JSON: {\"verdicts\": [{\"id\": ..., \"verdict\": "
                     "\"faithful\"|\"wrong\"|\"ambiguous\", \"reason\": \"...\"}]}\n\nChecks:\n" + json.dumps(mine)[:30000])
         rep = self.llm.complete(SYSTEM, prompt, self.model)
         self.last_cost = (rep.tokens, rep.cost)

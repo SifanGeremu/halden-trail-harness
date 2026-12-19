@@ -13,6 +13,10 @@ from pathlib import Path
 READ = re.compile(r"(^|_)(get|find|list|read|search|returns|fetch)(_|$)")
 SKIP = re.compile(r"reset|ask_person|mark_|report_|view$")
 IDLIKE = re.compile(r"(^|_)id$|^id$|email|number")
+# an id or an address quoted in prose: letters, a dash or underscore, then digits
+IN_TEXT = re.compile(r"\b[A-Za-z]{1,8}[-_]\d+(?:[-_][A-Za-z0-9]+)*\b|[\w.+-]+@[\w-]+\.[\w.-]*\w")
+WHO = ("customer", "query")  # parameters that take whatever identifies a person or their order
+MAX_TRIES = 12
 
 
 def _nouns(tool: str) -> list[str]:
@@ -31,6 +35,12 @@ def _ids(x, found: dict, nouns=(), depth=0):
                 if k == "id" and depth <= 3:  # a bare id belongs to the noun the tool is about
                     for n in nouns:
                         found.setdefault(f"{n}_id", []).append(v)
+            elif isinstance(v, str) and k in ("customer", "order", "ticket", "subscription", "approval") and v and " " not in v:
+                found.setdefault(f"{k}_id", []).append(v)
+            elif isinstance(v, list) and v and all(isinstance(i, (str, int)) for i in v):
+                one = k[:-1] if k.endswith("_ids") else f"{k[:-1]}_id" if k in ("orders", "tickets", "subscriptions", "approvals", "customers") else None
+                if one:
+                    found.setdefault(one, []).extend(v)
             _ids(v, found, nouns, depth + 1)
     elif isinstance(x, list):
         for v in x[:20]:
@@ -43,17 +53,28 @@ def _candidates(pname: str, found: dict, seed: dict):
     out = list(found.get(pname, []))
     stem = pname.split("_")[0]
     out += [v for k, vs in found.items() if k.startswith(stem) for v in vs]
-    return list(dict.fromkeys(map(str, out)))[:3]
+    if pname in WHO:
+        out += [v for k in ("customer_id", "email", "customer_email", "order_id") for v in found.get(k, [])]
+    if pname in WHO or IDLIKE.search(pname):  # last, the ids quoted in prose: a wrong one is just refused
+        quoted = found.get("_text", [])
+        out += sorted(quoted, key=lambda v: not str(v).lower().startswith(stem[:1]))
+    return list(dict.fromkeys(map(str, out)))[:MAX_TRIES]
 
 
-def capture(world, schemas: dict, out_dir: str | Path, *, seed: dict | None = None, per_tool: int = 3) -> dict:
-    """-> {"responses": {tool: [{"args":..,"response":..}]}, "errors": {...}, "tools": [...]}."""
+def capture(world, schemas: dict, out_dir: str | Path, *, seed: dict | None = None, per_tool: int = 3,
+            hints=None) -> dict:
+    """-> {"responses": {tool: [{"args":..,"response":..}]}, "errors": {...}, "tools": [...]}.
+    hints: anything the client already told us (view, request, answers, policy pages)."""
     seed = seed or {}
     found: dict = {}
     for k, v in seed.items():
         found.setdefault(k, []).append(v)
+    if hints:
+        _ids(hints, found)
+        found["_text"] = list(dict.fromkeys(IN_TEXT.findall(json.dumps(hints, default=str))))
     responses: dict = {}
     errors: dict = {}
+    tried: set = set()
     todo = [t for t in schemas if READ.search(t) and not SKIP.search(t)]
     for _ in range(4):  # a pass can unlock ids for the next
         progressed = False
@@ -70,17 +91,25 @@ def capture(world, schemas: dict, out_dir: str | Path, *, seed: dict | None = No
             if any(not o for o in options):
                 continue
             tries = 0
-            for combo in _product(options)[:per_tool]:
+            for combo in _product(options)[:MAX_TRIES]:
                 args = dict(zip(req, combo))
+                key = (tool, json.dumps(args, sort_keys=True, default=str))
+                if key in tried:
+                    continue
+                tried.add(key)
                 try:
                     resp = world.call(tool, args)
                 except Exception as exc:
                     errors.setdefault(tool, []).append(f"{type(exc).__name__}: {exc}"[:150])
                     continue
+                if isinstance(resp, dict) and req and not any(resp.values()):
+                    continue  # an empty answer to a wrong id shows no field shapes
                 responses.setdefault(tool, []).append({"args": args, "response": resp})
                 _ids(resp, found, _nouns(tool))
                 tries += 1
                 progressed = True
+                if tries >= per_tool:
+                    break
             if tries:
                 todo.remove(tool)
         if not progressed:

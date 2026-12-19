@@ -26,6 +26,7 @@ class FakeCtx:
         self.schemas, self.facts = schemas or {}, facts
         self.world_script = copy.deepcopy(world)
         self.calls: list[dict] = []
+        self.unanswered: set = set()
         self._effects: dict = {}
         self._events: dict = {}
         self._state: dict = {}
@@ -42,6 +43,7 @@ class FakeCtx:
         if tool not in self.world_script:
             if is_write(tool, self.schemas.get(tool)):
                 return {"ok": True, "status": "ok", "id": "auto-" + tool}  # an unscripted write succeeds
+            self.unanswered.add(tool)
             raise WorldFail(f"read tool {tool} not scripted")
         resp = self.world_script[tool]
         if isinstance(resp, list):
@@ -129,6 +131,8 @@ def evaluate(handle, case: dict, schemas: dict | None = None) -> list[str]:
             bad.append("duplicate delivery produced new idempotency keys")
         if out2.get("status") != out.get("status"):
             bad.append("duplicate delivery changed the status")
+    if bad:  # tell a missing answer apart from wrong code
+        bad += [f"unanswered read {t}" for t in sorted(ctx.unanswered)]
     return bad
 
 

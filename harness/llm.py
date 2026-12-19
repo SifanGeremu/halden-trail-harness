@@ -9,6 +9,7 @@ Cost is an estimate from the token counts and PRICES unless the gateway meters i
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -17,8 +18,13 @@ from dataclasses import dataclass
 
 import requests
 
+log = logging.getLogger("llm")
+
 # USD per million tokens (input, output). Estimates, labelled as such in every report.
-PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
+PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50),
+          # twice the listed price, as a margin for the spending cap
+          "gpt-6.1-terra": (2.0, 10.0), "gpt-6-luna": (0.20, 1.0), "gpt-6.1-sol": (4.0, 20.0),
+          "openai/gpt-6.1-terra": (2.0, 10.0), "openai/gpt-6-luna": (0.20, 1.0), "openai/gpt-6.1-sol": (4.0, 20.0)}
 UNKNOWN_PRICE = (5.0, 25.0)  # a model we have no price for is assumed expensive, so caps stay safe
 # These models think by default, and thinking is billed as output and counts against max_tokens,
 # so the effort is always stated.
@@ -162,19 +168,36 @@ def models(llm: "LLM | None" = None) -> dict:
     return out
 
 
+def gateway_backend(gateway: dict) -> "LLM | None":
+    """Each address goes with the API shape it names. With both, Anthropic wins: the default models are Claude."""
+    pick = lambda *names: next((gateway[k] for k in names if gateway.get(k)), None)
+    key = pick("key", "api_key", "token")
+    if not key:
+        return None
+    anthropic, openai = pick("anthropic_base_url", "anthropic_url"), pick("openai_base_url", "openai_url")
+    if anthropic:
+        return HTTPLLM(key, anthropic, metered=True)
+    if openai:
+        return OpenAILLM(key, openai, metered=True)
+    base = pick("base_url", "url", "address", "endpoint")
+    if not base:
+        return None
+    shape = " ".join(str(gateway.get(k) or "") for k in ("type", "provider", "format", "api")).lower()
+    return (OpenAILLM if "openai" in shape else HTTPLLM)(key, base, metered=True)
+
+
 def from_env(gateway: dict | None = None) -> LLM:
     """The order's gateway first, then your API key. The Claude login is never used unasked."""
-    if gateway:
-        base = next((gateway[k] for k in ("base_url", "url", "address", "endpoint", "anthropic_base_url", "openai_base_url") if gateway.get(k)), None)
-        key = next((gateway[k] for k in ("key", "api_key", "token") if gateway.get(k)), None)
-        if base and key:
-            shape = " ".join(str(gateway.get(k) or "") for k in ("type", "provider", "format", "api")).lower()
-            cls = OpenAILLM if "openai" in shape or gateway.get("openai_base_url") else HTTPLLM
-            return cls(key, base, metered=True)
+    if gateway and os.environ.get("HARNESS_USE_OWN_KEY") != "1":
+        found = gateway_backend(gateway)
+        if found:
+            return found
+        log.warning("model_gateway not understood (fields: %s); trying your own keys", ", ".join(sorted(map(str, gateway))))
     if os.environ.get("ANTHROPIC_API_KEY"):
         return HTTPLLM(os.environ["ANTHROPIC_API_KEY"])
     if os.environ.get("OPENAI_API_KEY"):
-        return OpenAILLM(os.environ["OPENAI_API_KEY"])
+        return OpenAILLM(os.environ["OPENAI_API_KEY"], os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com",
+                         timeout=int(os.environ.get("HARNESS_MODEL_TIMEOUT", "300")))
     if os.environ.get("HARNESS_ALLOW_CLI") == "1":
         exe = os.environ.get("CLAUDE_CODE_EXECPATH") or shutil.which("claude")
         if exe:

@@ -22,9 +22,11 @@ import time
 import requests as _requests
 from datetime import datetime, timezone
 from decimal import Decimal
+from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from harness.safety import subject_of
 from policy import (
     Case,
     Decision,
@@ -976,6 +978,24 @@ def tool_status(app: App, args: dict) -> dict:
     return result
 
 
+def is_decision(kind: str, data) -> bool:
+    """An approver's answer, whatever the event is called: it names the approval and says what was decided."""
+    return (isinstance(data, dict) and bool(data.get("approval_id"))
+            and ("decided" in str(kind).lower() or bool(data.get("decision"))))
+
+
+def once_only_key(args: dict) -> str | None:
+    """Kinds that happen once per payload. Others (a customer reply, say) can legitimately look alike."""
+    kind = str(args.get("kind") or "").lower()
+    if not (kind.endswith(".created") or kind.startswith("schedule.") or kind == "approval.decided"):
+        return None
+    subject = subject_of(args.get("payload"))
+    if not subject:
+        return None
+    raw = store_json([args.get("product_id"), kind, subject])
+    return "same:" + hashlib.sha256(raw.encode()).hexdigest()[:32]
+
+
 def tool_deliver(app: App, args: dict) -> dict:
     request_id = args.get("request_id")
     if not request_id:
@@ -983,6 +1003,8 @@ def tool_deliver(app: App, args: dict) -> dict:
     request_id = str(request_id)
     args = dict(args)
     args.pop("_deadline", None)
+    if is_decision(args.get("kind"), args.get("payload")):
+        args["kind"] = "approval.decided"
     sent_ms = args.pop("_sent_ms", None)
     budget = float(os.environ.get("HARNESS_DELIVERY_BUDGET", "50"))
     deadline = (float(sent_ms) / 1000 if sent_ms else time.time()) + budget  # from when it was sent
@@ -1009,7 +1031,18 @@ def tool_deliver(app: App, args: dict) -> dict:
     calls: list = []
     try:
         work = getattr(app, "dispatch", None) or deliver_work
-        result, meta = work(app, args, calls)
+        same = None if legacy() else once_only_key(args)
+        with key_lock(same) if same else nullcontext():
+            first = app.store.load_event(same) if same else None
+            if first:
+                result = dict(first, request_id=request_id)
+                meta = {"request_id": request_id, "kind": args.get("kind"), "repeat_of": first.get("request_id"),
+                        "served_by_version": result.get("served_by_version"), "status": result.get("status"),
+                        "summary": result.get("summary"), "world_calls": []}
+            else:
+                result, meta = work(app, args, calls)
+                if same and result.get("status") == "handled":  # unfinished work may still need doing
+                    app.store.save_event(same, result)
         app.store.finish(request_id, result)
         app.store.append_jsonl(app.store.trace_path, meta)
         return result
@@ -1669,7 +1702,7 @@ def _handle_relay_webhook(app: App, item: dict):
     event_type = item.get("type") or ""
     data = item.get("data") or {}
     webhook_id = str(item.get("webhook_id") or item.get("message_id") or "")
-    approval = "approval" in event_type and "decided" in event_type
+    approval = is_decision(event_type, data)
     if legacy() and not approval:
         return
     if not event_type or getattr(app, "dispatch", None) is None and not legacy():

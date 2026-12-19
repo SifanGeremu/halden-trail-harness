@@ -47,6 +47,8 @@ def failure_kinds(failing: list[dict]) -> dict:
                 k = "the summary/rules list does not name the rule applied"
             elif "idempotency" in f or "duplicate" in f:
                 k = "duplicate delivery was not safe (idempotency)"
+            elif f.startswith("unanswered read"):
+                k = "the code looked up something this case does not provide: " + f.split()[2]
             elif f.startswith("raised"):
                 k = "the code raised an error"
             else:

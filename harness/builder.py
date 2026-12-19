@@ -16,7 +16,7 @@ from harness.mold import Mold
 
 SYSTEM = "You are a careful engineer writing deterministic business rules code. Output one python file in a ```python block."
 ALLOWED = {"json", "re", "math", "decimal", "datetime", "fractions", "typing", "dataclasses",
-           "collections", "itertools", "functools", "enum", "__future__"}
+           "collections", "itertools", "functools", "enum", "zoneinfo", "__future__"}
 DANGEROUS_ATTRS = {"__class__", "__globals__", "__subclasses__", "__bases__", "__mro__", "__dict__", "__builtins__",
                    "__code__", "__import__", "__getattribute__", "__loader__", "__closure__", "__func__", "__self__"}
 BANNED_CALLS = {"eval", "exec", "open", "compile", "__import__", "input", "globals", "locals",
