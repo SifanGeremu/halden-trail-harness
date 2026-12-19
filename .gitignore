@@ -8,3 +8,5 @@ slides/
 checks_store/
 workdirs/
 harnness-study/
+STUDY_GUIDE.md
+run_nvidia.sh
