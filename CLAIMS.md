@@ -49,8 +49,9 @@
 - Halden Trail has no product repository and no release record. Its ledger rows carry no run id or commit.
 - The harness did not save the Halden questions and answers. They were recovered after the runs from the Sim Hours
   export (`conversations/halden-trail/sim-hours-record.jsonl`), and the mold was not generated from them.
-- Of the three persona rules in the Halden mold, the replies fully support one. The $250 limit in tomas.1.1 and most
-  of sam.1.1 are not in the cited reply; they match the written brief (`conversations/halden-trail/PROVENANCE.md`).
+- Of the three persona rules in the Halden mold, the recovered replies fully support one. Rosa's recovered answer
+  supports the 70% success metric. The $250 limit in tomas.1.1 and most of sam.1.1 are not in the cited reply; they
+  match the written brief (`conversations/halden-trail/PROVENANCE.md`). The mold was not generated from those replies.
 - Halden R1 to R12 follow that written brief. They are not defaults.
 - The harness did not write a ledger release row for version 1 in either Larkspur run. The two rows marked
   `backfilled` were added after the runs from the product repository commits; their time and cost were not measured.
@@ -76,6 +77,14 @@
   original runs. Halden Trail remains unreproduced by the current harness.
 
 ## To a client, before you trust it
+
+Do not treat this harness as ready for live client money. The graded Halden app failed its gate
+(`gate/halden-trail/1.json`, passed false) and has no product repository and no release. On run 4, Sim Hours counted
+280 of 310 deliveries answered in time and 30 of 42 outcome cases correct (`records/debrief-run4.txt`). The gate was
+lowered to release: run 4 caught about 33% of planted bugs on version 1 and about 48% on version 2, and rules
+D-idempotency, R1 and R10 had no check. Two version 1 ledger rows were added after the run. Halden's mold was based
+on the written brief, not generated from a saved conversation. A person changed code and restarted the door while
+the shifts were live.
 
 Ask for a full run with no one touching it, with the mutation bars at their defaults. Read the checks for every rule
 that moves money. Have a person confirm the defaults marked in the mold. Set approval limits in your payment system

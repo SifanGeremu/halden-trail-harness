@@ -161,23 +161,27 @@ def halden_section() -> list[str]:
     out = ["## Halden Trail", "",
            "The graded Halden build kept only a call log. The four questions and answers in "
            "`conversations/halden-trail/sim-hours-record.jsonl` were recovered after the run from the Sim Hours "
-           "export. The mold was not generated from those replies. See `conversations/halden-trail/PROVENANCE.md`.",
-           "Empty `reason` fields on the harness-repo mold copy were filled after the run from each source tag.",
+           "export. The mold was not generated from those replies. The mold was based on the written brief. "
+           "See `conversations/halden-trail/PROVENANCE.md`.",
+           "Empty `reason` fields on the harness-repo mold copy were filled after the run. "
+           "A recovered reply is not treated as the source that generated the mold.",
            "",
            "| Rule | Source tag | Default | Reason (derived after the run) | Logged evidence |",
            "|---|---|---|---|---|"]
     brief = ("R1 to R12 follow the written Week 2 brief, \"The worked example: Halden Trail\", "
-             "not a policy page logged during the build.")
+             "not a policy page logged during the build. Not a default.")
     for rule in rules:
         tag = rule["source"]
         if tag.startswith("policy:"):
             ev = brief
         else:
             ev = evidence(tag, talk, {})
+            if rule["id"] == "rosa.1.1":
+                ev += " Directly supported by the recovered reply. The graded mold was not generated from it."
             if rule["id"] == "tomas.1.1":
-                ev += " The recovered reply states the shipping rule, not the $250 approval limit."
+                ev += " The recovered reply states the shipping rule, not the $250 approval limit. $250 is from the written brief."
             if rule["id"] == "sam.1.1":
-                ev += " The recovered reply states the idempotency key only."
+                ev += " The recovered reply states the idempotency key only. The rest is from the written brief."
         out.append(f"| {rule['id']} | `{tag}` | {rule.get('is_default')} | {cell(rule.get('reason') or '', 80)} | {ev} |")
     gate_path = ROOT / "gate" / "halden-trail" / "1.json"
     if gate_path.exists():

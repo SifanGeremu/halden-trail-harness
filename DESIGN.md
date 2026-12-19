@@ -59,3 +59,9 @@ theirs. The builder patches the live code, and the same gate applies. The new ve
 must answer its health check, then takes new tickets; the old one drains its pinned tickets. Then
 `report_change_live` is called, with retries. If any step fails, the old version keeps serving and nothing is
 reported live.
+
+The switch itself is `Deployer.switch` in `harness/deploy.py`. It refuses a version that is not gated or not healthy.
+It then sets the old live row to `draining`, the new row to `live`, and writes `live:<product>` in the store. New
+tickets follow that live pointer. `harness/traffic.py` keeps a ticket on the version it was pinned to.
+`harness/changeover.py` calls `start`, then `switch`, then `report_change_live`. Run 4's release record shows the
+change live 257 s after the order (`records/releases/01a28edf-8877-73d8-be75-d09c79bf5672.jsonl`).
