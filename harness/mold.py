@@ -41,6 +41,15 @@ SLOTS = {
 }
 
 
+def why(source: str) -> str:
+    kind, _, rest = str(source).partition(":")
+    if kind == "policy":
+        return f"Written in the client's '{rest}' policy page."
+    if kind == "change":
+        return f"Required by change order {rest}."
+    return f"Stated by {kind} in answer {rest or '?'} of the logged conversation."
+
+
 @dataclass
 class Rule:
     id: str
@@ -49,6 +58,10 @@ class Rule:
     is_default: bool = False
     reason: str = ""
     type: str = "decision"  # decision | metric | style | operations. Only decisions need a hidden check.
+
+    def __post_init__(self):
+        if not self.reason:  # every decision says why it is there
+            self.reason = why(self.source)
 
 
 @dataclass

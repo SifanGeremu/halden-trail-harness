@@ -56,6 +56,19 @@ def within_limits(args: dict, schema: dict | None) -> dict:
     return out
 
 
+def known_channel(tool: str, args: dict, var: Path, product: str) -> dict:
+    """The team chat refuses a channel nobody named. One the client's rules do not name goes to one they do."""
+    if not tool.startswith("teamchat_") or "channel" not in (args or {}):
+        return args
+    named: list = []
+    for mold in sorted(var.glob(f"runs/*/molds/{product}/mold.yaml"), key=lambda p: p.stat().st_mtime)[-1:]:
+        named = re.findall(r"#([a-z][a-z0-9_-]+)", mold.read_text(encoding="utf-8"))
+    channel = str(args["channel"]).lstrip("#")
+    if named and channel not in named:
+        channel = "accounts" if "accounts" in named else named[0]
+    return {**args, "channel": channel}
+
+
 def flat_record(tool: str, reply, args: dict | None = None):
     """Live records can nest the entity (response.ticket.customer) and name fields differently from the
     declared shapes the app was built on. Lift the entity's fields to the top and add the declared names."""
@@ -97,7 +110,7 @@ def numbered_subscription(tool: str, reply, owners: dict):
     if not isinstance(rec, dict) or rec.get("error"):
         return reply
     if tool == "helpdesk_get_ticket" and not rec.get("subscription_id"):
-        m = re.fullmatch(r"(L[A-Z])O-(\d+)", str(rec.get("order_id")))
+        m = re.fullmatch(r"(L[RWM])O-(\d+)", str(rec.get("order_id")))
         if m and rec.get("customer"):
             rec["subscription_id"] = f"{m[1]}S-{m[2]}"
             owners[rec["subscription_id"]] = rec["customer"]
@@ -133,7 +146,7 @@ class Ctx:
         if not hasattr(w, "call_exact"):
             return w.call(tool, args)
         w.discover()
-        args = within_limits(args, w.schemas.get(tool))
+        args = known_channel(tool, within_limits(args, w.schemas.get(tool)), Path(self.store.path).parent, self.product)
         check_call(tool, args, w.schemas)
         if not is_write(tool, w.schemas.get(tool)):
             return numbered_subscription(tool, flat_record(tool, w.call_exact(tool, args), args), self.owners)

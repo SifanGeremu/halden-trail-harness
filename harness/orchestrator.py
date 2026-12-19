@@ -13,6 +13,7 @@ import hashlib
 import json
 import logging
 import os
+import time
 import re
 import shutil
 import threading
@@ -149,7 +150,12 @@ class Harness:
                 self._rehearse(d, product, rules, row, world, captured)
 
         store.set_order(order_id, "deploying", "Publishing and starting the app")
+        t0 = time.time()
         repo_url, commit = self._publish(d, product, mold, rules)
+        pipe = self._pipeline(d)
+        pipe.ledger.append(product, "release", harness="harness", model="none", tokens=0, cost=0.0,
+                           secs=time.time() - t0, outcome="pass", commit=commit, run_id=self.run_id(),
+                           issue=pipe.issue)
         self._activate(d, product, samples, disc)
         version = self.app.deployer.live(product)
         store.kv_set("product_id", product)

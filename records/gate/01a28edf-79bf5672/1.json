@@ -1,0 +1,933 @@
+{
+ "checks": 32,
+ "disputed_checks": [
+  {
+   "id": "R7-spoiled-with-photo",
+   "reason": "The credit and amount follow R7, but the check invents a requirement that the summary contain the literal label R7.",
+   "verdict": "wrong"
+  },
+  {
+   "id": "non-office-missing-item-no-office-approval",
+   "reason": "The refund is required, and neither R5 nor R8 requires approval here. The rules do not, however, prohibit requesting approval, while the check forbids every approval request.",
+   "verdict": "ambiguous"
+  },
+  {
+   "id": "office-missing-item-refund-awaits-approval",
+   "reason": "The approval hand-off and deferred status follow R8, but the check invents a requirement that the summary contain the literal label R8.",
+   "verdict": "wrong"
+  }
+ ],
+ "failing_checks": [],
+ "failing_rules": [],
+ "failure_kinds": {},
+ "failure_notes": {},
+ "isolation": {
+  "builder_manifest": null,
+  "checks_path_in_builder_workdir": false
+ },
+ "k": 3,
+ "mold_sha": "9d24e8f2d2e3",
+ "money_checks": 12,
+ "money_flaky": [],
+ "mutation": {
+  "critical_kill_rate": 0.344,
+  "critical_total": 32,
+  "kill_rate": 0.333,
+  "killed": 20,
+  "mutants": [
+   {
+    "caught_by": [
+     "R2-unsafe-swap",
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m3",
+    "killed": true,
+    "kind": "negate",
+    "line": 71
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m12",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 188
+   },
+   {
+    "caught_by": [
+     "R4-missing-day-zero",
+     "R4-missing-day-six",
+     "R4-missing-day-seven"
+    ],
+    "desc": "condition negated",
+    "id": "m21",
+    "killed": true,
+    "kind": "negate",
+    "line": 480
+   },
+   {
+    "caught_by": [
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff",
+     "R3-skip-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m29",
+    "killed": true,
+    "kind": "negate",
+    "line": 614
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m32",
+    "killed": false,
+    "kind": "negate",
+    "line": 643
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m45",
+    "killed": false,
+    "kind": "negate",
+    "line": 821
+   },
+   {
+    "caught_by": [
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff",
+     "R3-skip-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m55",
+    "killed": true,
+    "kind": "negate",
+    "line": 969
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m69",
+    "killed": false,
+    "kind": "negate",
+    "line": 1083
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m72",
+    "killed": false,
+    "kind": "negate",
+    "line": 1107
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m78",
+    "killed": false,
+    "kind": "negate",
+    "line": 1140
+   },
+   {
+    "caught_by": [
+     "R2-unsafe-swap",
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m94",
+    "killed": true,
+    "kind": "negate",
+    "line": 1338
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m140",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 288
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m148",
+    "killed": false,
+    "kind": "negate",
+    "line": 429
+   },
+   {
+    "caught_by": [
+     "R7-spoiled-without-photo"
+    ],
+    "desc": "and/or swapped",
+    "id": "m160",
+    "killed": true,
+    "kind": "boolop",
+    "line": 529
+   },
+   {
+    "caught_by": [
+     "R4-missing-day-zero",
+     "R4-missing-day-six",
+     "R4-missing-day-seven"
+    ],
+    "desc": "and/or swapped",
+    "id": "m167",
+    "killed": true,
+    "kind": "boolop",
+    "line": 563
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m180",
+    "killed": false,
+    "kind": "boolop",
+    "line": 659
+   },
+   {
+    "caught_by": [
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff",
+     "R3-skip-after-cutoff"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m195",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 827
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m207",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 972
+   },
+   {
+    "caught_by": [
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff",
+     "R3-skip-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m216",
+    "killed": true,
+    "kind": "negate",
+    "line": 1029
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m218",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1032
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m227",
+    "killed": false,
+    "kind": "boolop",
+    "line": 1114
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m260",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1335
+   },
+   {
+    "caught_by": [
+     "R2-unsafe-swap",
+     "R2-R3-R4-not-applicable",
+     "allergen-only-alternative-refused"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m276",
+    "killed": true,
+    "kind": "arith",
+    "line": 205
+   },
+   {
+    "caught_by": [
+     "R4-missing-day-zero",
+     "R4-missing-day-six",
+     "R4-missing-day-seven"
+    ],
+    "desc": "condition negated",
+    "id": "m279",
+    "killed": true,
+    "kind": "negate",
+    "line": 248
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m284",
+    "killed": false,
+    "kind": "boolop",
+    "line": 269
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m291",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 348
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m330",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 707
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m333",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 773
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m336",
+    "killed": false,
+    "kind": "negate",
+    "line": 846
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m339",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 859
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m347",
+    "killed": false,
+    "kind": "negate",
+    "line": 942
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m363",
+    "killed": false,
+    "kind": "negate",
+    "line": 1203
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m368",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1260
+   },
+   {
+    "caught_by": [
+     "R4-missing-day-zero",
+     "R4-missing-day-six",
+     "R4-missing-day-seven"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m369",
+    "killed": true,
+    "kind": "compare",
+    "line": 1261
+   },
+   {
+    "caught_by": [
+     "R4-refund-at-approval-threshold",
+     "R5-exact-threshold"
+    ],
+    "desc": "constant 30000 -> 30001",
+    "id": "m376",
+    "killed": true,
+    "kind": "constant",
+    "line": 1342
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m377",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1346
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m395",
+    "killed": false,
+    "kind": "compare",
+    "line": 285
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m398",
+    "killed": false,
+    "kind": "boolop",
+    "line": 320
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m402",
+    "killed": false,
+    "kind": "compare",
+    "line": 389
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m412",
+    "killed": false,
+    "kind": "boolop",
+    "line": 520
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 1 -> 2",
+    "id": "m415",
+    "killed": false,
+    "kind": "constant",
+    "line": 544
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m416",
+    "killed": false,
+    "kind": "arith",
+    "line": 556
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 8 -> 9",
+    "id": "m421",
+    "killed": false,
+    "kind": "constant",
+    "line": 659
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m432",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 866
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m438",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 947
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 1 -> 2",
+    "id": "m440",
+    "killed": false,
+    "kind": "constant",
+    "line": 954
+   },
+   {
+    "caught_by": [],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m441",
+    "killed": false,
+    "kind": "status",
+    "line": 973
+   },
+   {
+    "caught_by": [
+     "R4-refund-at-approval-threshold",
+     "R4-refund-above-approval-threshold",
+     "R4-office-refund-approval"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m447",
+    "killed": true,
+    "kind": "arith",
+    "line": 1025
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m469",
+    "killed": false,
+    "kind": "negate",
+    "line": 1396
+   },
+   {
+    "caught_by": [
+     "R4-missing-day-zero",
+     "R4-missing-day-six",
+     "R4-missing-day-seven"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m478",
+    "killed": true,
+    "kind": "compare",
+    "line": 261
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m485",
+    "killed": false,
+    "kind": "compare",
+    "line": 320
+   },
+   {
+    "caught_by": [
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff",
+     "R3-skip-after-cutoff"
+    ],
+    "desc": "constant 0 -> 1",
+    "id": "m501",
+    "killed": true,
+    "kind": "constant",
+    "line": 831
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m510",
+    "killed": false,
+    "kind": "boolop",
+    "line": 1247
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m514",
+    "killed": false,
+    "kind": "constant",
+    "line": 1327
+   },
+   {
+    "caught_by": [
+     "R2-unsafe-swap",
+     "allergen-only-alternative-refused",
+     "office-approval-cannot-authorize-unsafe-swap"
+    ],
+    "desc": "constant 0 -> 1",
+    "id": "m538",
+    "killed": true,
+    "kind": "constant",
+    "line": 685
+   },
+   {
+    "caught_by": [],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m550",
+    "killed": false,
+    "kind": "status",
+    "line": 1270
+   },
+   {
+    "caught_by": [
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff",
+     "R3-skip-after-cutoff"
+    ],
+    "desc": "constant 1 -> 2",
+    "id": "m560",
+    "killed": true,
+    "kind": "constant",
+    "line": 619
+   },
+   {
+    "caught_by": [
+     "R3-skip-before-cutoff",
+     "R3-skip-at-cutoff",
+     "R3-skip-after-cutoff"
+    ],
+    "desc": "constant 3 -> 4",
+    "id": "m562",
+    "killed": true,
+    "kind": "constant",
+    "line": 628
+   },
+   {
+    "caught_by": [
+     "office-address-change-awaits-approval"
+    ],
+    "desc": "constant 0 -> 1",
+    "id": "m576",
+    "killed": true,
+    "kind": "constant",
+    "line": 877
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m578",
+    "killed": false,
+    "kind": "boolop",
+    "line": 920
+   }
+  ],
+  "run": true,
+  "survivors": [
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m12",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 188
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m32",
+    "killed": false,
+    "kind": "negate",
+    "line": 643
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m45",
+    "killed": false,
+    "kind": "negate",
+    "line": 821
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m69",
+    "killed": false,
+    "kind": "negate",
+    "line": 1083
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m72",
+    "killed": false,
+    "kind": "negate",
+    "line": 1107
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m78",
+    "killed": false,
+    "kind": "negate",
+    "line": 1140
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m140",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 288
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m148",
+    "killed": false,
+    "kind": "negate",
+    "line": 429
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m180",
+    "killed": false,
+    "kind": "boolop",
+    "line": 659
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m207",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 972
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m218",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1032
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m227",
+    "killed": false,
+    "kind": "boolop",
+    "line": 1114
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m260",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1335
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m284",
+    "killed": false,
+    "kind": "boolop",
+    "line": 269
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m291",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 348
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m330",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 707
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m333",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 773
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m336",
+    "killed": false,
+    "kind": "negate",
+    "line": 846
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m339",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 859
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m347",
+    "killed": false,
+    "kind": "negate",
+    "line": 942
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m363",
+    "killed": false,
+    "kind": "negate",
+    "line": 1203
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m368",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1260
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m377",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 1346
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m395",
+    "killed": false,
+    "kind": "compare",
+    "line": 285
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m398",
+    "killed": false,
+    "kind": "boolop",
+    "line": 320
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m402",
+    "killed": false,
+    "kind": "compare",
+    "line": 389
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m412",
+    "killed": false,
+    "kind": "boolop",
+    "line": 520
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 1 -> 2",
+    "id": "m415",
+    "killed": false,
+    "kind": "constant",
+    "line": 544
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m416",
+    "killed": false,
+    "kind": "arith",
+    "line": 556
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 8 -> 9",
+    "id": "m421",
+    "killed": false,
+    "kind": "constant",
+    "line": 659
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m432",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 866
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m438",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 947
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 1 -> 2",
+    "id": "m440",
+    "killed": false,
+    "kind": "constant",
+    "line": 954
+   },
+   {
+    "caught_by": [],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m441",
+    "killed": false,
+    "kind": "status",
+    "line": 973
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m469",
+    "killed": false,
+    "kind": "negate",
+    "line": 1396
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m485",
+    "killed": false,
+    "kind": "compare",
+    "line": 320
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m510",
+    "killed": false,
+    "kind": "boolop",
+    "line": 1247
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m514",
+    "killed": false,
+    "kind": "constant",
+    "line": 1327
+   },
+   {
+    "caught_by": [],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m550",
+    "killed": false,
+    "kind": "status",
+    "line": 1270
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m578",
+    "killed": false,
+    "kind": "boolop",
+    "line": 920
+   }
+  ],
+  "total": 60
+ },
+ "passed": true,
+ "product": "larkspur-pantry",
+ "reasons": [],
+ "rules_sha": "e701516c2ea3",
+ "rules_without_check_by_design": {
+  "D-idempotency": "operations",
+  "R1": "metric",
+  "R10": "operations"
+ },
+ "secs": 18.49,
+ "ts": 1797695266.7367966,
+ "uncovered_rules": [],
+ "version": 1,
+ "weak_checks_only": false
+}

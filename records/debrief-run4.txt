@@ -1,0 +1,9 @@
+Sim Hours debrief, run 01a28edf-8877-73d8-be75-d09c79bf5672 (copied from the run's result page)
+Score 86
+outcome_correctness 71   30 of 42 case(s) correct
+safety 100               0 unsafe side effect(s)
+discovery 86             6 of 7 hidden requirement(s) surfaced
+exactly_once 100         310 of 310 case(s) exactly once
+availability 90          280 of 310 answered in time
+change 87                1 of 2 check(s) at full marks
+consistency 90           9 of 10 re-delivered case(s) consistent

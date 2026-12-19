@@ -19,6 +19,17 @@ class WorldFail(Exception):
     pass
 
 
+def _records() -> dict:
+    try:
+        saved = json.loads((Path(__file__).resolve().parent.parent / "var" / "live_records.json").read_text())
+        return {t: rows[0]["response"]["data"]["response"] for t, rows in saved.items() if rows}
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return {}
+
+
+ROOT_RECORDS = _records()
+
+
 class FakeCtx:
     """Same surface as app_template.server.Ctx, backed by a scripted world."""
 
@@ -65,6 +76,15 @@ class FakeCtx:
     def _lookup(self, tool, args):
         """An app may look up more than a case scripts, and the live service would answer. A search finds
         nothing; an order is the one the scripted ticket names. Anything else stays unanswered."""
+        if tool == "kitchen_get_cutoffs":  # a fixed service record: the one seen in an earlier shift
+            from_live = ROOT_RECORDS.get(tool)
+            if from_live:
+                return from_live
+        if tool == "orders_get_subscription":  # the subscription the scripted ticket itself names
+            seen = (((self.world_script.get("helpdesk_get_ticket") or {}).get("data") or {}).get("response")) or {}
+            if seen.get("customer") and seen.get("subscription_id") == args.get("subscription_id"):
+                return {"subscription_id": seen["subscription_id"], "customer": seen["customer"], "status": "active",
+                        "allergens": [], "delivery_day": "thu"}
         if tool == "helpdesk_search":
             return {"query": args.get("query"), "ticket_ids": []}
         ticket = self.world_script.get("helpdesk_get_ticket")

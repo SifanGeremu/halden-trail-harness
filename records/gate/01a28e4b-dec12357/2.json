@@ -1,0 +1,906 @@
+{
+ "checks": 56,
+ "disputed_checks": [
+  {
+   "id": "d-idempotency-new-redelivery",
+   "reason": "A stable idempotency key permits a money call to be retried safely; it does not require every redelivery to make no refund call. An outstanding approval or other paused work can also affect how the redelivery is handled.",
+   "verdict": "wrong"
+  },
+  {
+   "id": "r5-new-office-small-refund-needs-approval",
+   "reason": "Office approval is required before the refund, but the rules do not require it to be the only approval requested at this stage. Aoife\u2019s #accounts approval is also required before payment, and rule citations in the summary are not prescribed.",
+   "verdict": "wrong"
+  },
+  {
+   "id": "r5_non_prefix_customer_refund",
+   "reason": "Although this customer is not an office customer, a \u20ac22 missing-item refund needs Aoife\u2019s approval in #accounts before payment.",
+   "verdict": "wrong"
+  },
+  {
+   "id": "r8-new-second-ticket-same-order",
+   "reason": "The second ticket must be merged into the first and the complaint acted on once. The check does not assert the merge and additionally requires an R8 summary citation that the rules do not prescribe.",
+   "verdict": "wrong"
+  },
+  {
+   "id": "r9_missing_day_0",
+   "reason": "The \u20ac22 missing-item refund needs Aoife\u2019s approval in #accounts before money moves. The rules also do not require the summary to cite R9.",
+   "verdict": "wrong"
+  },
+  {
+   "id": "r9_missing_day_7_local",
+   "reason": "The \u20ac22 missing-item refund needs Aoife\u2019s approval before payment. The rules do not specify the local-calendar interpretation of the seven-day boundary or require an R9 summary citation.",
+   "verdict": "wrong"
+  },
+  {
+   "id": "new_r7_unsafe_only_swap",
+   "reason": "R7 requires refusing the unsafe swap and telling the customer, which can be handled without moving money. But the rules do not require the summary to contain the literal marker \u201cR7\u201d.",
+   "verdict": "wrong"
+  }
+ ],
+ "failing_checks": [],
+ "failing_rules": [],
+ "failure_kinds": {},
+ "failure_notes": {},
+ "isolation": {
+  "builder_manifest": {
+   "backend": "api",
+   "checks_visible": false,
+   "files": [
+    "mold.yaml",
+    "rules.py"
+   ],
+   "model": "gpt-6.1-sol",
+   "prompt_has_checks": false,
+   "sha": {
+    "mold.yaml": "f9971c285a5f",
+    "rules.py": "67c552487d47"
+   }
+  },
+  "checks_path_in_builder_workdir": false
+ },
+ "k": 3,
+ "mold_sha": "f9971c285a5f",
+ "money_checks": 25,
+ "money_flaky": [],
+ "mutation": {
+  "critical_kill_rate": 0.515,
+  "critical_total": 33,
+  "kill_rate": 0.55,
+  "killed": 33,
+  "mutants": [
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m4",
+    "killed": true,
+    "kind": "negate",
+    "line": 66
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m8",
+    "killed": true,
+    "kind": "negate",
+    "line": 96
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m9",
+    "killed": true,
+    "kind": "negate",
+    "line": 98
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m12",
+    "killed": false,
+    "kind": "negate",
+    "line": 129
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m14",
+    "killed": true,
+    "kind": "negate",
+    "line": 1001
+   },
+   {
+    "caught_by": [
+     "r7_unknown_allergens_handoff"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m34",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 259
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m40",
+    "killed": true,
+    "kind": "negate",
+    "line": 366
+   },
+   {
+    "caught_by": [
+     "r7_only_swap_contains_declared_allergen",
+     "r6_r7_no_declared_allergens_no_swap_requested",
+     "r4-spoiled-no-photo"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m45",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 414
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m54",
+    "killed": false,
+    "kind": "negate",
+    "line": 465
+   },
+   {
+    "caught_by": [
+     "r6_existing_meal_conflicts_with_account",
+     "r6-new-account-allergen-no-unsafe-meal"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m62",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 520
+   },
+   {
+    "caught_by": [
+     "r7_only_swap_contains_declared_allergen",
+     "r7-new-only-swap-contains-allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m69",
+    "killed": true,
+    "kind": "negate",
+    "line": 567
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r9_damaged_day_6",
+     "r5-new-office-skip-needs-approval"
+    ],
+    "desc": "condition negated",
+    "id": "m74",
+    "killed": true,
+    "kind": "negate",
+    "line": 626
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m80",
+    "killed": true,
+    "kind": "negate",
+    "line": 988
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m98",
+    "killed": false,
+    "kind": "arith",
+    "line": 208
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "condition negated",
+    "id": "m99",
+    "killed": true,
+    "kind": "negate",
+    "line": 236
+   },
+   {
+    "caught_by": [
+     "r9_damaged_day_6",
+     "r9-new-damaged-day-six",
+     "r9-new-damaged-day-seven"
+    ],
+    "desc": "and/or swapped",
+    "id": "m103",
+    "killed": true,
+    "kind": "boolop",
+    "line": 291
+   },
+   {
+    "caught_by": [
+     "r9_damaged_day_6",
+     "r9-new-damaged-day-six",
+     "r9-new-damaged-day-seven"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m104",
+    "killed": true,
+    "kind": "compare",
+    "line": 294
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m108",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 357
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m110",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 367
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-after",
+     "r2-thursday-after-conflicting-sources",
+     "r2-saturday-after"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m125",
+    "killed": true,
+    "kind": "arith",
+    "line": 501
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m129",
+    "killed": false,
+    "kind": "negate",
+    "line": 535
+   },
+   {
+    "caught_by": [
+     "r7_only_swap_contains_declared_allergen",
+     "r7-new-only-swap-contains-allergen"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m133",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 568
+   },
+   {
+    "caught_by": [
+     "r9_damaged_day_6",
+     "r9_damaged_day_8_local",
+     "r9-new-damaged-day-six"
+    ],
+    "desc": "and/or swapped",
+    "id": "m141",
+    "killed": true,
+    "kind": "boolop",
+    "line": 622
+   },
+   {
+    "caught_by": [
+     "r3-spoiled-30000-await-owner",
+     "r3-spoiled-30001-await-owner",
+     "new_r3_spoiled_30000"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m151",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 933
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m164",
+    "killed": false,
+    "kind": "arith",
+    "line": 67
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m170",
+    "killed": false,
+    "kind": "negate",
+    "line": 138
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m171",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 170
+   },
+   {
+    "caught_by": [
+     "r7_unknown_allergens_handoff"
+    ],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m178",
+    "killed": true,
+    "kind": "status",
+    "line": 275
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m186",
+    "killed": false,
+    "kind": "negate",
+    "line": 462
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 4 -> 5",
+    "id": "m191",
+    "killed": false,
+    "kind": "constant",
+    "line": 481
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 5 -> 6",
+    "id": "m192",
+    "killed": false,
+    "kind": "constant",
+    "line": 481
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-after"
+    ],
+    "desc": "constant 6 -> 7",
+    "id": "m193",
+    "killed": true,
+    "kind": "constant",
+    "line": 481
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m196",
+    "killed": false,
+    "kind": "constant",
+    "line": 497
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m208",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 610
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r9_damaged_day_6",
+     "r9-new-damaged-day-six"
+    ],
+    "desc": "condition negated",
+    "id": "m210",
+    "killed": true,
+    "kind": "negate",
+    "line": 637
+   },
+   {
+    "caught_by": [
+     "r5_office_address_change_waits",
+     "new_r5_office_address",
+     "new_r2_tuesday_before"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m234",
+    "killed": true,
+    "kind": "arith",
+    "line": 81
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r7_only_swap_contains_declared_allergen",
+     "r9_damaged_day_6"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m235",
+    "killed": true,
+    "kind": "arith",
+    "line": 124
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r5-new-office-skip-needs-approval"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m243",
+    "killed": true,
+    "kind": "compare",
+    "line": 366
+   },
+   {
+    "caught_by": [
+     "r9_damaged_day_6",
+     "r9-new-damaged-day-six",
+     "r9-new-damaged-day-seven"
+    ],
+    "desc": "condition negated",
+    "id": "m245",
+    "killed": true,
+    "kind": "negate",
+    "line": 387
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r9_damaged_day_6",
+     "r9_damaged_day_8_local"
+    ],
+    "desc": "condition negated",
+    "id": "m260",
+    "killed": true,
+    "kind": "negate",
+    "line": 647
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r9_damaged_day_6",
+     "r9-new-damaged-day-six"
+    ],
+    "desc": "condition negated",
+    "id": "m265",
+    "killed": true,
+    "kind": "negate",
+    "line": 723
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m273",
+    "killed": false,
+    "kind": "negate",
+    "line": 861
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 3 -> 4",
+    "id": "m281",
+    "killed": false,
+    "kind": "constant",
+    "line": 79
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m283",
+    "killed": false,
+    "kind": "constant",
+    "line": 208
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r9_damaged_day_6",
+     "r9-new-damaged-day-six"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m307",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 762
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m308",
+    "killed": false,
+    "kind": "negate",
+    "line": 771
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m319",
+    "killed": false,
+    "kind": "constant",
+    "line": 930
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m332",
+    "killed": false,
+    "kind": "boolop",
+    "line": 345
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r9_damaged_day_6",
+     "r9_damaged_day_8_local"
+    ],
+    "desc": "constant 0 -> 1",
+    "id": "m334",
+    "killed": true,
+    "kind": "constant",
+    "line": 598
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m335",
+    "killed": false,
+    "kind": "compare",
+    "line": 602
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m340",
+    "killed": false,
+    "kind": "negate",
+    "line": 675
+   },
+   {
+    "caught_by": [
+     "r5-new-office-skip-needs-approval",
+     "r2-tuesday-before",
+     "r2-tuesday-at"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m355",
+    "killed": true,
+    "kind": "compare",
+    "line": 794
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m360",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 856
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m363",
+    "killed": false,
+    "kind": "negate",
+    "line": 887
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m366",
+    "killed": false,
+    "kind": "boolop",
+    "line": 960
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r5-new-office-skip-needs-approval"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m370",
+    "killed": true,
+    "kind": "arith",
+    "line": 323
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r7_only_swap_contains_declared_allergen"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m372",
+    "killed": true,
+    "kind": "arith",
+    "line": 546
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m376",
+    "killed": false,
+    "kind": "compare",
+    "line": 692
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m380",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 869
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r5-new-office-skip-needs-approval"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m400",
+    "killed": true,
+    "kind": "arith",
+    "line": 323
+   }
+  ],
+  "run": true,
+  "survivors": [
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m12",
+    "killed": false,
+    "kind": "negate",
+    "line": 129
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m54",
+    "killed": false,
+    "kind": "negate",
+    "line": 465
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m98",
+    "killed": false,
+    "kind": "arith",
+    "line": 208
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m108",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 357
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m110",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 367
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m129",
+    "killed": false,
+    "kind": "negate",
+    "line": 535
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m164",
+    "killed": false,
+    "kind": "arith",
+    "line": 67
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m170",
+    "killed": false,
+    "kind": "negate",
+    "line": 138
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m171",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 170
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m186",
+    "killed": false,
+    "kind": "negate",
+    "line": 462
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 4 -> 5",
+    "id": "m191",
+    "killed": false,
+    "kind": "constant",
+    "line": 481
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 5 -> 6",
+    "id": "m192",
+    "killed": false,
+    "kind": "constant",
+    "line": 481
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m196",
+    "killed": false,
+    "kind": "constant",
+    "line": 497
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m208",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 610
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m273",
+    "killed": false,
+    "kind": "negate",
+    "line": 861
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 3 -> 4",
+    "id": "m281",
+    "killed": false,
+    "kind": "constant",
+    "line": 79
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m283",
+    "killed": false,
+    "kind": "constant",
+    "line": 208
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m308",
+    "killed": false,
+    "kind": "negate",
+    "line": 771
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m319",
+    "killed": false,
+    "kind": "constant",
+    "line": 930
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m332",
+    "killed": false,
+    "kind": "boolop",
+    "line": 345
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m335",
+    "killed": false,
+    "kind": "compare",
+    "line": 602
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m340",
+    "killed": false,
+    "kind": "negate",
+    "line": 675
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m360",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 856
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m363",
+    "killed": false,
+    "kind": "negate",
+    "line": 887
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m366",
+    "killed": false,
+    "kind": "boolop",
+    "line": 960
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m376",
+    "killed": false,
+    "kind": "compare",
+    "line": 692
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m380",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 869
+   }
+  ],
+  "total": 60
+ },
+ "passed": true,
+ "product": "larkspur-pantry",
+ "reasons": [],
+ "rules_sha": "67c552487d47",
+ "rules_without_check_by_design": {},
+ "secs": 9.4,
+ "ts": 1797689655.1510487,
+ "uncovered_rules": [],
+ "version": 2,
+ "weak_checks_only": false
+}

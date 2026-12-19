@@ -1,5 +1,6 @@
 """Capture keeps only real records; lookups that show none get one declared shape."""
 import json
+import os
 import tempfile
 import unittest
 
@@ -16,6 +17,8 @@ class World:
             return envelope(tool, {"pages": []})
         return envelope(tool, {"error": "order_unknown"}, "error")
 
+
+os.environ["HARNESS_LIVE_RECORDS"] = os.devnull  # ignore records saved by real runs on this machine
 
 SCHEMAS = {"policy_list": {}, "orders_get": {"properties": {"order_id": {"type": "string"}}, "required": ["order_id"]}}
 

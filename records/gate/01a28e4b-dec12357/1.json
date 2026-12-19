@@ -1,0 +1,864 @@
+{
+ "checks": 53,
+ "disputed_checks": [],
+ "failing_checks": [],
+ "failing_rules": [],
+ "failure_kinds": {},
+ "failure_notes": {},
+ "isolation": {
+  "builder_manifest": {
+   "backend": "api",
+   "checks_visible": false,
+   "files": [
+    "mold.yaml",
+    "rules.py"
+   ],
+   "model": "gpt-6.1-sol",
+   "prompt_has_checks": false,
+   "sha": {
+    "mold.yaml": "4d2375ee304d",
+    "rules.py": "5279efca1673"
+   }
+  },
+  "checks_path_in_builder_workdir": false
+ },
+ "k": 3,
+ "mold_sha": "4d2375ee304d",
+ "money_checks": 21,
+ "money_flaky": [],
+ "mutation": {
+  "critical_kill_rate": 0.517,
+  "critical_total": 29,
+  "kill_rate": 0.567,
+  "killed": 34,
+  "mutants": [
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m4",
+    "killed": true,
+    "kind": "negate",
+    "line": 66
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m8",
+    "killed": true,
+    "kind": "negate",
+    "line": 96
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m9",
+    "killed": true,
+    "kind": "negate",
+    "line": 98
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m12",
+    "killed": false,
+    "kind": "negate",
+    "line": 129
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m14",
+    "killed": true,
+    "kind": "negate",
+    "line": 937
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r4-missing-refund-meal-not-order-total",
+     "r4-spoiled-with-photo-credit"
+    ],
+    "desc": "condition negated",
+    "id": "m34",
+    "killed": true,
+    "kind": "negate",
+    "line": 263
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m40",
+    "killed": false,
+    "kind": "negate",
+    "line": 377
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m54",
+    "killed": true,
+    "kind": "negate",
+    "line": 455
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m56",
+    "killed": true,
+    "kind": "negate",
+    "line": 461
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m62",
+    "killed": true,
+    "kind": "negate",
+    "line": 498
+   },
+   {
+    "caught_by": [
+     "r9_missing_day_0",
+     "r9_damaged_day_6",
+     "r9_missing_day_7_local"
+    ],
+    "desc": "condition negated",
+    "id": "m65",
+    "killed": true,
+    "kind": "negate",
+    "line": 531
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m95",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 240
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r4-missing-refund-meal-not-order-total",
+     "r4-spoiled-with-photo-credit"
+    ],
+    "desc": "condition negated",
+    "id": "m97",
+    "killed": true,
+    "kind": "negate",
+    "line": 259
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r4-missing-refund-meal-not-order-total",
+     "r4-spoiled-with-photo-credit"
+    ],
+    "desc": "and/or swapped",
+    "id": "m98",
+    "killed": true,
+    "kind": "boolop",
+    "line": 263
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r4-missing-refund-meal-not-order-total",
+     "r4-spoiled-with-photo-credit"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m99",
+    "killed": true,
+    "kind": "compare",
+    "line": 266
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m103",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 327
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m104",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 333
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m108",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 361
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m117",
+    "killed": true,
+    "kind": "compare",
+    "line": 461
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r3-exactly-300-euro",
+     "r3-one-cent-above"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m125",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 530
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits",
+     "r5-new-office-small-refund-needs-approval"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m130",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 538
+   },
+   {
+    "caught_by": [
+     "r8-new-second-ticket-same-order"
+    ],
+    "desc": "service/effect call removed",
+    "id": "m133",
+    "killed": true,
+    "kind": "drop_call",
+    "line": 558
+   },
+   {
+    "caught_by": [
+     "r4-spoiled-without-photo"
+    ],
+    "desc": "condition negated",
+    "id": "m134",
+    "killed": true,
+    "kind": "negate",
+    "line": 561
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m141",
+    "killed": true,
+    "kind": "negate",
+    "line": 753
+   },
+   {
+    "caught_by": [
+     "r5_office_address_change_waits"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m159",
+    "killed": true,
+    "kind": "arith",
+    "line": 81
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r3-exactly-300-euro",
+     "r3-one-cent-above"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m161",
+    "killed": true,
+    "kind": "arith",
+    "line": 124
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m164",
+    "killed": false,
+    "kind": "compare",
+    "line": 164
+   },
+   {
+    "caught_by": [
+     "r4-missing-price-unknown-handoff",
+     "r7_unknown_allergens_handoff"
+    ],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m170",
+    "killed": true,
+    "kind": "status",
+    "line": 247
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m172",
+    "killed": false,
+    "kind": "arith",
+    "line": 266
+   },
+   {
+    "caught_by": [
+     "r2-thursday-after-cutoff",
+     "r2-new-thu-one-second-after-winter"
+    ],
+    "desc": "constant 1 -> 2",
+    "id": "m180",
+    "killed": true,
+    "kind": "constant",
+    "line": 447
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m198",
+    "killed": false,
+    "kind": "negate",
+    "line": 567
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m209",
+    "killed": false,
+    "kind": "negate",
+    "line": 661
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r4-missing-refund-meal-not-order-total",
+     "r4-spoiled-with-photo-credit"
+    ],
+    "desc": "condition negated",
+    "id": "m237",
+    "killed": true,
+    "kind": "negate",
+    "line": 357
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m244",
+    "killed": true,
+    "kind": "arith",
+    "line": 462
+   },
+   {
+    "caught_by": [
+     "r4-missing-refund-meal-not-order-total",
+     "r4-spoiled-with-photo-credit",
+     "r5_office_missing_item_refund_waits"
+    ],
+    "desc": "condition negated",
+    "id": "m255",
+    "killed": true,
+    "kind": "negate",
+    "line": 613
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "condition negated",
+    "id": "m265",
+    "killed": true,
+    "kind": "negate",
+    "line": 769
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m273",
+    "killed": false,
+    "kind": "negate",
+    "line": 978
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m275",
+    "killed": false,
+    "kind": "arith",
+    "line": 77
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m278",
+    "killed": false,
+    "kind": "constant",
+    "line": 180
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m291",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 678
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r3-exactly-300-euro",
+     "r3-one-cent-above"
+    ],
+    "desc": "condition negated",
+    "id": "m300",
+    "killed": true,
+    "kind": "negate",
+    "line": 712
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m305",
+    "killed": false,
+    "kind": "boolop",
+    "line": 761
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "constant 0 -> 1",
+    "id": "m314",
+    "killed": true,
+    "kind": "constant",
+    "line": 948
+   },
+   {
+    "caught_by": [
+     "r5_office_missing_item_refund_waits",
+     "r5_office_address_change_waits"
+    ],
+    "desc": "and/or swapped",
+    "id": "m323",
+    "killed": true,
+    "kind": "boolop",
+    "line": 291
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m325",
+    "killed": false,
+    "kind": "boolop",
+    "line": 315
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m334",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 649
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m336",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 659
+   },
+   {
+    "caught_by": [
+     "r9_missing_day_0"
+    ],
+    "desc": "constant 0 -> 1",
+    "id": "m338",
+    "killed": true,
+    "kind": "constant",
+    "line": 683
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r3-exactly-300-euro",
+     "r3-one-cent-above"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m341",
+    "killed": true,
+    "kind": "compare",
+    "line": 698
+   },
+   {
+    "caught_by": [
+     "r3-one-cent-below",
+     "r3-exactly-300-euro",
+     "r3-one-cent-above"
+    ],
+    "desc": "comparison flipped at boundary",
+    "id": "m342",
+    "killed": true,
+    "kind": "compare",
+    "line": 712
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m350",
+    "killed": false,
+    "kind": "boolop",
+    "line": 802
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m353",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 821
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m356",
+    "killed": false,
+    "kind": "negate",
+    "line": 852
+   },
+   {
+    "caught_by": [
+     "r2-tuesday-before-cutoff-stale-page",
+     "r2-tuesday-exact-cutoff",
+     "r2-tuesday-after-cutoff"
+    ],
+    "desc": "arithmetic operator swapped",
+    "id": "m362",
+    "killed": true,
+    "kind": "arith",
+    "line": 514
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m363",
+    "killed": false,
+    "kind": "boolop",
+    "line": 564
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m366",
+    "killed": false,
+    "kind": "compare",
+    "line": 658
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m369",
+    "killed": false,
+    "kind": "negate",
+    "line": 798
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m370",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 834
+   },
+   {
+    "caught_by": [],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m382",
+    "killed": false,
+    "kind": "status",
+    "line": 994
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m390",
+    "killed": false,
+    "kind": "arith",
+    "line": 642
+   }
+  ],
+  "run": true,
+  "survivors": [
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m12",
+    "killed": false,
+    "kind": "negate",
+    "line": 129
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m40",
+    "killed": false,
+    "kind": "negate",
+    "line": 377
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m95",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 240
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m103",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 327
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m104",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 333
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m164",
+    "killed": false,
+    "kind": "compare",
+    "line": 164
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m172",
+    "killed": false,
+    "kind": "arith",
+    "line": 266
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m198",
+    "killed": false,
+    "kind": "negate",
+    "line": 567
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m209",
+    "killed": false,
+    "kind": "negate",
+    "line": 661
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m273",
+    "killed": false,
+    "kind": "negate",
+    "line": 978
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m275",
+    "killed": false,
+    "kind": "arith",
+    "line": 77
+   },
+   {
+    "caught_by": [],
+    "desc": "constant 0 -> 1",
+    "id": "m278",
+    "killed": false,
+    "kind": "constant",
+    "line": 180
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m291",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 678
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m305",
+    "killed": false,
+    "kind": "boolop",
+    "line": 761
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m325",
+    "killed": false,
+    "kind": "boolop",
+    "line": 315
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m334",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 649
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m336",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 659
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m350",
+    "killed": false,
+    "kind": "boolop",
+    "line": 802
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m353",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 821
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m356",
+    "killed": false,
+    "kind": "negate",
+    "line": 852
+   },
+   {
+    "caught_by": [],
+    "desc": "and/or swapped",
+    "id": "m363",
+    "killed": false,
+    "kind": "boolop",
+    "line": 564
+   },
+   {
+    "caught_by": [],
+    "desc": "comparison flipped at boundary",
+    "id": "m366",
+    "killed": false,
+    "kind": "compare",
+    "line": 658
+   },
+   {
+    "caught_by": [],
+    "desc": "condition negated",
+    "id": "m369",
+    "killed": false,
+    "kind": "negate",
+    "line": 798
+   },
+   {
+    "caught_by": [],
+    "desc": "service/effect call removed",
+    "id": "m370",
+    "killed": false,
+    "kind": "drop_call",
+    "line": 834
+   },
+   {
+    "caught_by": [],
+    "desc": "status 'handled' -> 'deferred'",
+    "id": "m382",
+    "killed": false,
+    "kind": "status",
+    "line": 994
+   },
+   {
+    "caught_by": [],
+    "desc": "arithmetic operator swapped",
+    "id": "m390",
+    "killed": false,
+    "kind": "arith",
+    "line": 642
+   }
+  ],
+  "total": 60
+ },
+ "passed": true,
+ "product": "larkspur-pantry",
+ "reasons": [],
+ "rules_sha": "5279efca1673",
+ "rules_without_check_by_design": {},
+ "secs": 9.1,
+ "ts": 1797687822.646005,
+ "uncovered_rules": [],
+ "version": 1,
+ "weak_checks_only": false
+}
