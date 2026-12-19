@@ -80,10 +80,13 @@ def unanswered(case: dict, schemas: dict) -> list[str]:
     """Record lookups an app must make from the ids it is handed, which the check does not answer."""
     payloads = [case.get("payload") or {}] + [s.get("payload") or {} for s in case.get("steps") or []]
     out = []
+    money = bool(case.get("money"))
     for tool, schema in (schemas or {}).items():
         need = (schema or {}).get("required") or []
         if (LOOKUP.search(tool) and need and all(p.endswith("_id") for p in need) and tool not in (case.get("world") or {})
-                and any(all(p in payload for p in need) for payload in payloads)):
+                and any(all(p in payload for p in need) for payload in payloads)
+                # a case that moves no money need only answer the records its ids name, not every ledger keyed on them
+                and (money or any(p[:-3] in tool for p in need))):
             out.append(tool)
     return out
 
@@ -139,7 +142,7 @@ class Examiner:
             todo = [r for r in want if r.id not in have]
             if not todo:
                 break
-            for batch in (todo[i:i + 8] for i in range(0, len(todo), 8)):  # a reply for every rule at once gets cut off
+            for batch in (todo[i:i + 3] for i in range(0, len(todo), 3)):  # a reply for every rule at once gets cut off
                 tk, ct = self._batch(mold, batch, samples, cases, only)
                 tokens, cost = tokens + tk, cost + ct
         return self.save(mold, cases, samples, tokens, cost)

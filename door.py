@@ -1782,14 +1782,20 @@ def _relay_handle_item(relay_key: str, session_holder: list, app: App, item: dic
     except Exception:
         log.exception("relay handle failed kind=%s", kind)
 
-    try:
-        _relay_tool(relay_key, session_holder, "endpoint_reply", {
-            "message_id": message_id,
-            "output": output,
-        }, timeout=15)
-        log.info("relay replied %s", message_id)
-    except Exception as exc:
-        log.warning("reply failed %s: %s", message_id, exc)
+    for pause in (0.5, 1, 2, 4, 8, None):  # a lost reply is a missed delivery
+        try:
+            if _relay_tool(relay_key, session_holder, "endpoint_reply", {
+                "message_id": message_id,
+                "output": output,
+            }, timeout=15) is not None:
+                log.info("relay replied %s", message_id)
+                return
+        except Exception as exc:
+            log.warning("reply failed %s: %s", message_id, exc)
+        if pause is None:
+            log.warning("reply lost %s", message_id)
+            return
+        time.sleep(pause)
 
 
 def relay_loop(relay_key: str, app: App):

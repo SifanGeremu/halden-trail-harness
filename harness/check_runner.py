@@ -42,7 +42,11 @@ class FakeCtx:
         self.calls.append({"tool": tool, "args": copy.deepcopy(args)})
         if tool not in self.world_script:
             if is_write(tool, self.schemas.get(tool)):
-                return {"ok": True, "status": "ok", "id": "auto-" + tool}  # an unscripted write succeeds
+                # an unscripted write succeeds, in the shape the live service answers with: an app reads data.status
+                # asking a person for approval answers with the id the app keeps; without it a correct app gives up
+                made = {"approval_id": f"auto-approval-{len(self.calls)}"} if "request_approval" in tool else {}
+                return {"ok": True, "status": "ok", "id": "auto-" + tool, "error": None, "grade": None,
+                        "data": {"status": "ok", "replayed": False, "response": made, "tool": tool}}
             self.unanswered.add(tool)
             raise WorldFail(f"read tool {tool} not scripted")
         resp = self.world_script[tool]

@@ -67,7 +67,8 @@ class Budget:
             if stopped(self.root):
                 raise BudgetError("STOP file present: no model calls")
             run, life = self.spent(self.run_id) + self.pending + worst, self.spent() + self.pending + worst
-            cap = self.run_cap if serving else self.run_cap - min(SERVING_RESERVE, self.run_cap / 4)
+            reserve = float(os.environ.get("HARNESS_SERVING_RESERVE", SERVING_RESERVE))
+            cap = self.run_cap if serving else self.run_cap - min(reserve, self.run_cap / 4)
             if run > cap:
                 raise BudgetError(f"run cap ${cap:.2f} would be exceeded (${run:.2f})")
             if life > self.lifetime_cap:

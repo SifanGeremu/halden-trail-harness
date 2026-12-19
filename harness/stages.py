@@ -50,7 +50,11 @@ class Pipeline:
             path = ex.path(mold.product, mold.version)
             if reuse_checks and path.exists() and json.loads(path.read_text()).get("mold_sha") == mold.sha():
                 ex.tools, ex.facts = set((samples or {}).get("tools") or []), mold.facts
-                return ex.info(mold), t
+                saved = ex.info(mold)
+                if saved["uncovered"]:  # write only what is missing, keep the rest
+                    cases = json.loads(path.read_text())["cases"]
+                    return ex.write(mold, bm, samples=samples, keep=cases, only=set(saved["uncovered"])), t
+                return saved, t
             return ex.write(mold, bm, samples=samples, keep=keep, only=only), t
 
         def implement(prev, fb):

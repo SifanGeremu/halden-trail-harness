@@ -251,6 +251,7 @@ class WholeRun(unittest.TestCase):
         def fake(key, session, tool, args=None, timeout=35):
             if tool == "endpoint_reply":
                 self.replies[args["message_id"]] = args["output"]
+                return {"status": "accepted"}  # what the real relay answers
         with mock.patch.object(door, "_relay_tool", fake):
             door._relay_handle_item("k", [None], self.app, item)
         return self.replies.get(item["message_id"])

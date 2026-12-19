@@ -24,7 +24,7 @@ log = logging.getLogger("llm")
 PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50),
           # twice the listed price, as a margin for the spending cap
           "gpt-6.1-terra": (2.0, 10.0), "gpt-6-luna": (0.20, 1.0), "gpt-6.1-sol": (4.0, 20.0),
-          "openai/gpt-6.1-terra": (2.0, 10.0), "openai/gpt-6-luna": (0.20, 1.0), "openai/gpt-6.1-sol": (4.0, 20.0)}
+          "openai/gpt-6.1-terra": (1.1, 5.5), "openai/gpt-6-luna": (0.11, 0.55), "openai/gpt-6.1-sol": (2.2, 11.0)}  # OpenRouter list + 10%
 UNKNOWN_PRICE = (5.0, 25.0)  # a model we have no price for is assumed expensive, so caps stay safe
 # These models think by default, and thinking is billed as output and counts against max_tokens,
 # so the effort is always stated.

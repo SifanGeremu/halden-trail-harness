@@ -9,7 +9,10 @@ export HARNESS_MODEL_STRONG=openai/gpt-6.1-sol    # writes and reviews checks
 export HARNESS_MODEL_MID=openai/gpt-6.1-terra     # builds the app
 export HARNESS_MODEL_SMALL=openai/gpt-6-luna      # reads messages
 export HARNESS_MODEL_TIMEOUT=600
-export HARNESS_STRICT_SPEND=1 HARNESS_RUN_CAP=3 HARNESS_LIFETIME_CAP=3
+export HARNESS_STRICT_SPEND=1 HARNESS_RUN_CAP=3.70 HARNESS_LIFETIME_CAP=3.70
+# the first calls were counted at double price (about $0.73 too much), so 3.70 here is about $3 real;
+# the key's own $3 limit is the hard stop
+export HARNESS_SERVING_RESERVE=0.35
 export HARNESS_SPEND_FILE="$PWD/var/openrouter_spend.json"
 unset ANTHROPIC_API_KEY
 [ "$1" = "--check" ] && exec python3 -c '

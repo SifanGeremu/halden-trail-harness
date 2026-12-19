@@ -14,7 +14,7 @@ READ = re.compile(r"(^|_)(get|find|list|read|search|returns|fetch)(_|$)")
 SKIP = re.compile(r"reset|ask_person|mark_|report_|view$")
 IDLIKE = re.compile(r"(^|_)id$|^id$|email|number")
 # an id or an address quoted in prose: letters, a dash or underscore, then digits
-IN_TEXT = re.compile(r"\b[A-Za-z]{1,8}[-_]\d+(?:[-_][A-Za-z0-9]+)*\b|[\w.+-]+@[\w-]+\.[\w.-]*\w")
+IN_TEXT = re.compile(r"\b[A-Za-z]{1,8}[-_]\d+(?:[-_][A-Za-z0-9]+)*\b|[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
 WHO = ("customer", "query")  # parameters that take whatever identifies a person or their order
 MAX_TRIES = 12
 
@@ -61,6 +61,53 @@ def _candidates(pname: str, found: dict, seed: dict):
     return list(dict.fromkeys(map(str, out)))[:MAX_TRIES]
 
 
+def refused(resp) -> str:
+    """The error a service answered with, if it did: such an answer shows no record."""
+    if not isinstance(resp, dict):
+        return ""
+    data = resp.get("data") if isinstance(resp.get("data"), dict) else {}
+    body = data.get("response") if isinstance(data.get("response"), dict) else resp
+    if resp.get("ok") is False or data.get("status") == "error" or body.get("error"):
+        return str(body.get("error") or resp.get("error") or "error")
+    return ""
+
+
+DECLARE = ("No real record could be read with the tools below. From each tool's description, write the record it "
+           "returns: one JSON object per tool with flat snake_case keys, using the words of the description and of "
+           "the parameter names, and a plausible example value of the right type for each. Amounts are integers in "
+           "minor units. Output ONLY a JSON object {tool name: record}.")
+
+
+def declare(ask, schemas: dict, descriptions: dict, captured: dict, out_dir: str | Path) -> dict:
+    """One record shape, written once, for lookups that showed none: without it the builder and the examiner
+    each guess field names, or the examiner writes nothing. ask(prompt, system) -> text."""
+    seen = captured.get("responses") or {}
+    # refused every id we had, or never called because we had none
+    unread = set(captured.get("errors") or {}) | set(captured.get("not_called") or [])
+    missing = sorted(t for t in unread if t not in seen and t in schemas)
+    if not missing:
+        return captured
+    prompt = json.dumps({t: {"does": (descriptions or {}).get(t, ""),
+                             "params": list((schemas[t] or {}).get("properties", {}))} for t in missing})
+    found = re.search(r"\{.*\}", ask(prompt, DECLARE), re.S)
+    shapes = json.loads(found.group()) if found else {}
+    # the envelope is real: copy it from any call that did answer
+    real = next((r["response"] for rows in seen.values() for r in rows
+                 if isinstance(r["response"], dict) and isinstance(r["response"].get("data"), dict)
+                 and "response" in r["response"]["data"]), None)
+    declared = []
+    for tool in missing:
+        record = shapes.get(tool)
+        if not isinstance(record, dict) or not record:
+            continue
+        resp = dict(real, data=dict(real["data"], response=record, tool=tool)) if real else record
+        captured.setdefault("responses", {})[tool] = [{"args": {}, "response": resp}]
+        declared.append(tool)
+    captured["declared"] = declared
+    (Path(out_dir) / "samples.json").write_text(json.dumps(captured, indent=1, default=str))
+    return captured
+
+
 def capture(world, schemas: dict, out_dir: str | Path, *, seed: dict | None = None, per_tool: int = 3,
             hints=None) -> dict:
     """-> {"responses": {tool: [{"args":..,"response":..}]}, "errors": {...}, "tools": [...]}.
@@ -101,6 +148,9 @@ def capture(world, schemas: dict, out_dir: str | Path, *, seed: dict | None = No
                     resp = world.call(tool, args)
                 except Exception as exc:
                     errors.setdefault(tool, []).append(f"{type(exc).__name__}: {exc}"[:150])
+                    continue
+                if refused(resp):
+                    errors.setdefault(tool, []).append(refused(resp)[:150])
                     continue
                 if isinstance(resp, dict) and req and not any(resp.values()):
                     continue  # an empty answer to a wrong id shows no field shapes
@@ -148,6 +198,10 @@ def for_prompt(captured: dict, schemas: dict | None = None, descriptions: dict |
         if len(json.dumps(out, default=str)) > limit:
             out["captured_responses"] = {t: v[:1] for t, v in captured["responses"].items()}
         out["note"] = "Use EXACTLY these field names and units in every service response and every read of one."
+        if captured.get("declared"):
+            out["note"] += (" The records of " + ", ".join(captured["declared"]) + " were written from the tool "
+                            "descriptions, not observed: an app must treat a missing or unexpected field as unknown, "
+                            "move no money on it, and hand the request to a person.")
     out["tools"] = {t: _slim(s, (descriptions or {}).get(t, "")) for t, s in (schemas or {}).items()}
     out["_schemas"] = schemas or {}
     return out

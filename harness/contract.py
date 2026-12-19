@@ -51,6 +51,14 @@ Hard rules:
   * virtual_now is UTC. Records, cutoffs and rules may be in local time with a time zone field or a named place.
     Convert with zoneinfo.ZoneInfo before comparing times or counting days, and count days on local calendar
     dates. Never add a fixed hour offset.
+  * A time limit on changing something that has not happened yet (a delivery, visit or booking) is measured to
+    the NEXT occurrence after virtual_now, worked out from the schedule in the records (e.g. a weekday).
+    A date on a past record is not that occurrence.
+    "N hours before" counts back from the scheduled time, not from midnight. Where a service publishes the
+    actual cutoff times, they show what the rule means.
+  * One message can report several problems, or one problem while denying another ("damaged, not spoiled").
+    Apply each reported problem's own rule to the items it names; do not give up on the whole message.
+  * A tool that asks a person for approval answers with response.approval_id.
   * Anything a rule says goes to a person, or that you cannot decide safely, goes to a person; never guess money.
   * Retry reads on service errors with a small bounded loop; never retry a write with a different key.
   * Use only these imports: json, re, math, decimal, datetime, fractions, typing, dataclasses,
@@ -83,4 +91,6 @@ never rule ids that look like R-less labels such as "a.1.1"). When a rule says m
 approval, the amount asserted is the amount that would be paid; do not guess amounts the rules do not determine.
 Rules: money in integer cents; boundary values (exactly at a limit, one below, one above; day counts at each window edge) get their own cases;
 every mold rule needs at least one case; also include cases where the rule must NOT fire.
+Day windows count local calendar dates, the day of the event being day 0: "within 7 days" includes any time on day 7
+and excludes day 8. Never test a window counted in days by hours or seconds.
 """

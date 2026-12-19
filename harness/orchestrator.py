@@ -29,7 +29,7 @@ from harness.mold import Mold, build_mold, extract_with_model
 from harness.reader import ReaderServer
 from harness.router import Router
 from harness.safety import PROTOCOL_TOOLS
-from harness.samples import _ids, capture, for_prompt
+from harness.samples import _ids, capture, declare, for_prompt
 from harness.stages import Pipeline
 from harness.traffic import Traffic, attach_fleet, discover
 from world import World
@@ -130,6 +130,10 @@ class Harness:
         else:
             said = json.loads((d / "discovery.json").read_text())["result"]
             captured = capture(world, tools, d, hints=said)
+            if not self.stub:
+                captured = declare(lambda prompt, system: self.llm().complete(
+                    system, prompt, models(self.llm())["mid"], max_tokens=4000).text,
+                    tools, world.descriptions, captured, d)
         samples = for_prompt(captured, tools, world.descriptions)
 
         rules = d / "products" / product / "v1" / "rules.py"
