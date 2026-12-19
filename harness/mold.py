@@ -122,7 +122,9 @@ def extract_with_model(llm, model: str, result: dict, lifted: dict) -> dict:
                 "A decision rule changes what is done with a request or a job. Merge duplicates; keep at most 30 rules. "
                 "`facts` are the things a rule needs to know that only the customer's message says (never amounts, "
                 "never permissions). A fact a rule branches on must be a boolean or an [enum], not free text; where several "
-                "kinds can be reported in one message, give each kind its own boolean. `questions`: at most 4, only for answers that are vague or contradict each other.")
+                "kinds can be reported in one message, give each kind its own boolean. Every different action a customer can "
+                "ask for that has its own service tool below needs its own boolean (never one boolean for several actions). "
+                "Service tools: " + ", ".join(result.get("tools") or []) + ". `questions`: at most 4, only for answers that are vague or contradict each other.")
     rep = llm.complete(EXTRACT_SYSTEM, prompt, model, max_tokens=12000)
     found = re.search(r"\{.*\}", rep.text, re.S)
     if not found:

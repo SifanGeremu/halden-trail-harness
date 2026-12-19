@@ -47,6 +47,10 @@ class FakeCtx:
                 made = {"approval_id": f"auto-approval-{len(self.calls)}"} if "request_approval" in tool else {}
                 return {"ok": True, "status": "ok", "id": "auto-" + tool, "error": None, "grade": None,
                         "data": {"status": "ok", "replayed": False, "response": made, "tool": tool}}
+            found = self._lookup(tool, args)
+            if found is not None:
+                return {"ok": True, "error": None, "grade": None,
+                        "data": {"status": "ok", "replayed": False, "response": found, "tool": tool}}
             self.unanswered.add(tool)
             raise WorldFail(f"read tool {tool} not scripted")
         resp = self.world_script[tool]
@@ -57,6 +61,20 @@ class FakeCtx:
         if isinstance(resp, dict) and "__error__" in resp:
             raise WorldFail(str(resp["__error__"]))
         return copy.deepcopy(resp)
+
+    def _lookup(self, tool, args):
+        """An app may look up more than a case scripts, and the live service would answer. A search finds
+        nothing; an order is the one the scripted ticket names. Anything else stays unanswered."""
+        if tool == "helpdesk_search":
+            return {"query": args.get("query"), "ticket_ids": []}
+        ticket = self.world_script.get("helpdesk_get_ticket")
+        if tool != "orders_get" or not isinstance(ticket, dict):
+            return None
+        seen = ((ticket.get("data") or {}).get("response")) or {}
+        if not seen.get("customer") or seen.get("order_id") != args.get("order_id"):
+            return None
+        return {"order_id": seen["order_id"], "customer": seen["customer"], "items": [], "total": 0,
+                "tz": "Europe/Dublin", "final_sale": False, "gift_card": False}
 
     def read_message(self, text, schema):
         if self.facts is None:

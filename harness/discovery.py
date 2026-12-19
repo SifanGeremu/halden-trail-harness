@@ -21,6 +21,7 @@ TOPICS = {
         "What counts as routine, and what counts as odd?",
     ],
     "finance": [
+        "Is there an approval limit for refunds, and who approves?",
         "What is the approval limit, who approves, and does exactly the limit need approval?",
         "Which fees or deductions apply, when, and how many times?",
         "Is there a cap on what can be paid out, and what counts against it?",
@@ -44,19 +45,22 @@ TOPICS = {
 }
 ROLE_WORDS = {
     "success": ("success", "operations", "head of", "manager", "director", "owner", "goal"),
-    "finance": ("finance", "approv", "limit", "fee", "accounting", "payment"),
+    "finance": ("finance", "accounts", "approv", "limit", "fee", "accounting", "payment"),
     "rules": ("support", "lead", "returns", "rule", "policy", "agent", "service"),
     "systems": ("it", "systems", "engineer", "tech", "retry", "error", "devops"),
 }
 # every person is asked these, whatever their title
 CORE = [
     "Which decisions in this work are yours? State each rule with its exact limits, numbers and exceptions.",
+    "Are there reports we must file on a schedule, and when?",
     "What would a newcomer get wrong here?",
     "What work is not a customer message: scheduled jobs, reports, approvals, events from other systems?",
     "What must always go to a person, and what must never happen?",
 ]
 PLAN_SYSTEM = ("You plan interview questions for building an automation for a client you have never seen. "
-               "Ask only about this client's work, in this client's words.")
+               "Ask only about this client's work, in this client's words. Keep each question short and about ONE subject, "
+               "such as 'Is there an approval limit, and who approves?' or 'Do some kinds of customer have special rules?'. "
+               "A question that packs several subjects together gets a vague answer.")
 HEDGE = re.compile(r"\b(it depends|depends|usually|normally|generally|sometimes|unless|except|"
                    r"typically|mostly|in most cases|case by case|not always)\b", re.I)
 NUMBER = re.compile(r"\d")
@@ -83,7 +87,8 @@ def _s(d, *keys):
 def parse_view(view) -> dict:
     """Tolerant read of `view`: personas (id, name, role, topics) and global suggested questions."""
     people, seen = [], set()
-    for d in _walk(view):
+    listed = [d["personas"] for d in _walk(view) if isinstance(d.get("personas"), list) and d["personas"]]
+    for d in _walk(listed or view):
         pid = _s(d, "persona_id", "person_id", "id", "handle")
         if not pid or pid in seen or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", pid):
             continue
@@ -224,9 +229,9 @@ class Discovery:
         queues = {}
         for p in parsed["personas"]:
             role = role_of(p)
-            topic = planned.get(p["id"]) or TOPICS[role]
-            qs = ([(q, "suggested") for q in p["suggested"]] + [(q, "core") for q in CORE[:1]]
-                  + [(q, role) for q in topic[:2]] + [(q, "core") for q in CORE[1:]] + [(q, role) for q in topic[2:]])
+            topic = list(dict.fromkeys(TOPICS[role][:1] + (planned.get(p["id"]) or TOPICS[role][1:])))
+            qs = ([(q, "suggested") for q in p["suggested"]] + [(q, "core") for q in CORE[:2]]
+                  + [(q, role) for q in topic[:2]] + [(q, "core") for q in CORE[2:]] + [(q, role) for q in topic[2:]])
             queues[p["id"]] = list({q: (q, t) for q, t in qs}.values())
         qa = []
         while any(queues.values()) and self.left() > self.reserve:

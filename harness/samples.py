@@ -75,7 +75,7 @@ def refused(resp) -> str:
 DECLARE = ("No real record could be read with the tools below. From each tool's description, write the record it "
            "returns: one JSON object per tool with flat snake_case keys, using the words of the description and of "
            "the parameter names, and a plausible example value of the right type for each. Amounts are integers in "
-           "minor units. Output ONLY a JSON object {tool name: record}.")
+           "minor units. Descriptions are summaries: the record of an order or purchase also has `items`, a list of objects with name and price. Output ONLY a JSON object {tool name: record}.")
 
 
 def declare(ask, schemas: dict, descriptions: dict, captured: dict, out_dir: str | Path) -> dict:
@@ -201,7 +201,9 @@ def for_prompt(captured: dict, schemas: dict | None = None, descriptions: dict |
         if captured.get("declared"):
             out["note"] += (" The records of " + ", ".join(captured["declared"]) + " were written from the tool "
                             "descriptions, not observed: an app must treat a missing or unexpected field as unknown, "
-                            "move no money on it, and hand the request to a person.")
+                            "move no money on it, and hand the request to a person. Such a shape may be wrong about nesting "
+                            "or a field's exact name: look for each value at the top level and one level down, under its "
+                            "obvious names, before calling it missing.")
     out["tools"] = {t: _slim(s, (descriptions or {}).get(t, "")) for t, s in (schemas or {}).items()}
     out["_schemas"] = schemas or {}
     return out

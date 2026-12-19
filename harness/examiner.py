@@ -214,8 +214,13 @@ class Examiner:
         prompt = ("Our checks missed these kinds of planted bugs: " + "; ".join(kinds[:12])
                   + ".\nRules:\n" + "\n".join(f"- {r.id}: {r.text}" for r in mold.rules)
                   + "\nAdd cases with NEW ids at every boundary (exactly at, one below, one above each limit), for "
-                    "each money amount, for cases where the rule must not fire, and assert the exact calls and amounts.\n"
-                  + LOOKUPS + "\n\n" + STATUS_MEANINGS + "\n" + CHECK_FORMAT)
+                    "each money amount, for cases where the rule must not fire, and assert the exact calls and amounts. "
+                    "Use \"steps\" for a redelivery or a second ticket about the same order, so remembered state is "
+                    "tested.\n"
+                  + ("\nFACTS: " + json.dumps(mold.facts) if mold.facts else "")
+                  + "\nExisting cases to copy the shape of (same field names, units and tool arguments):\n"
+                  + json.dumps([c for c in doc["cases"] if c.get("money")][:2] + doc["cases"][:2] + doc["cases"][-2:])[:14000]
+                  + "\n" + LOOKUPS + "\n\n" + STATUS_MEANINGS + "\n" + CHECK_FORMAT)
         rep = self.llm.complete(SYSTEM, prompt, self.model)
         try:
             self.tools, self.facts = getattr(self, "tools", None), mold.facts
