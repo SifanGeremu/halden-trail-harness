@@ -122,7 +122,8 @@ class ChangeOver:
 
     def _row(self, product, stage, harness, model, t0, outcome, *, tokens=0, cost=0.0, commit=None, run_id=None):
         return self.ledger.append(product, stage, harness=harness, model=model, tokens=tokens, cost=cost,
-                                  secs=self.clock() - t0, outcome=outcome, commit=commit, run_id=run_id)
+                                  secs=self.clock() - t0, outcome=outcome, commit=commit, run_id=run_id,
+                                  issue=getattr(self.pipeline, "issue", None))
 
     def _release_record(self, product: str, rec: dict) -> None:
         self.releases.mkdir(parents=True, exist_ok=True)

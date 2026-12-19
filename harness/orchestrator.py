@@ -90,7 +90,9 @@ class Harness:
         return Router(root=d / "router", defaults=stages | {"examine": ("api", m["strong"])})
 
     def _pipeline(self, d: Path) -> Pipeline:
-        return Pipeline(router=self._router(d), ledger=Ledger(self.ledger_root), llm_for=lambda h, m: self.llm(),
+        info = d / "repo.json"  # written by _publish; holds the product's issue number
+        issue = json.loads(info.read_text()).get("issue") if info.exists() else None
+        return Pipeline(issue=issue, router=self._router(d), ledger=Ledger(self.ledger_root), llm_for=lambda h, m: self.llm(),
                         gate=Gate(d / "gate", min_kill=float(os.environ.get("HARNESS_MIN_KILL", 0.7)),
                                   min_critical=float(os.environ.get("HARNESS_MIN_CRITICAL", 0.85))), products=d / "products", workroot=d / "work",
                         checks_store=d / "checks", run_id=self.run_id())

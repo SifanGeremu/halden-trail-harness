@@ -815,10 +815,14 @@ def run_new(app: App, row):
         if len(question) > 500:
             raise RuntimeError("question too long")
         for attempt in range(3):
+            said = {"order_id": order_id, "persona": key, "question": question, "attempt": attempt + 1}
+            qa_path = app.store.discovery_path.with_name("qa.jsonl")
             try:
-                world.call("ask_person", {"persona_id": people[key], "person_id": people[key], "question": question, "id": people[key]})
+                answer = world.call("ask_person", {"persona_id": people[key], "person_id": people[key], "question": question, "id": people[key]})
+                app.store.append_jsonl(qa_path, {**said, "answer": answer})
                 break
             except WorldError as exc:
+                app.store.append_jsonl(qa_path, {**said, "error": str(exc)[:200]})
                 discovery.append({"tool": "ask_person", "ok": False, "who": key, "attempt": attempt + 1, "error": str(exc)[:200]})
                 if not exc.retryable:
                     break

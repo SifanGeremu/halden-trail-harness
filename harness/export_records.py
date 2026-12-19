@@ -88,9 +88,10 @@ def releases_md() -> str:
             if not c["message"].startswith("App v"):
                 continue
             n = c["message"].split()[1][1:]
-            seen = any(r.get("commit") == c["sha"] and r["stage"] == "release" for r in ledger)
+            row = next((r for r in ledger if r.get("commit") == c["sha"] and r["stage"] == "release"), None)
+            state = "no row (gap)" if row is None else "release row, added after the run" if row.get("backfilled") else "release row"
             out.append(f"| [larkspur-pantry](https://github.com/{ORG}/{repo}) | 1.{int(n) - 1}.0 ({label}) | "
-                       f"`{c['sha']}` | {c['date']} | `{run}` | {'release row' if seen else 'no row (gap)'} |")
+                       f"`{c['sha']}` | {c['date']} | `{run}` | {state} |")
     out += ["", "Halden Trail has no release in a product repository: see the known gaps in CLAIMS.md.", ""]
     return "\n".join(out)
 
@@ -167,8 +168,9 @@ def results_md() -> str:
             f"builder | {mean(three, 'examine', 'gpt-6.1-sol')}; {mean(three, 'examine', 'gpt-6.1-terra')} |",
             f"| Run 4 kept that routing | Run 3 built and released with it | {mean(four, 'implement', 'gpt-6.1-sol')}; "
             f"{mean(four, 'examine', 'gpt-6.1-terra')} |", "",
-            "The last three changes were made with the variables in `run_openai.sh`, not through `Router.set_route`,",
-            "so they are not rows in `ledger/routing.jsonl`.", ""]
+            "The last three rows were set with the variables in `run_openai.sh`, not through `Router.set_route`.",
+            "They were written to `ledger/routing-after-run.jsonl` after the runs. The Halden examiner setting has no",
+            "ledger rows from before it, so it has no effect to compare.", ""]
     return "\n".join(out)
 
 

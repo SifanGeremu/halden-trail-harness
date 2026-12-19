@@ -17,10 +17,10 @@ direct OpenAI calls at twice the list price, so the list-price spend is about ha
 | implement | api | gpt-6.1-sol | 10 | 1465.9 | 199928 | 1.7669 |
 | change-analyse | api | gpt-6.1-sol | 1 | 8.6 | 921 | 0.0097 |
 | review | api | gpt-6.1-terra | 2 | 35.5 | 7914 | 0.0332 |
-| release | harness | none | 1 | 0.0 | 0 | 0.0000 |
+| release | harness | none | 2 | 0.0 | 0 | 0.0000 |
 | deploy | harness | none | 1 | 0.4 | 0 | 0.0000 |
 | report | harness | none | 1 | 24.7 | 0 | 0.0000 |
-| **total** | | | 59 | 3525.9 | 406508 | 3.3397 |
+| **total** | | | 60 | 3525.9 | 406508 | 3.3397 |
 
 ## Stages, run 4 (`ledger/larkspur-pantry.jsonl`)
 
@@ -33,10 +33,10 @@ direct OpenAI calls at twice the list price, so the list-price spend is about ha
 | evaluate | gate | none | 6 | 16.2 | 0 | 0.0000 |
 | review | api | gpt-6.1-terra | 2 | 26.4 | 5673 | 0.0239 |
 | change-analyse | api | gpt-6.1-sol | 1 | 9.0 | 1027 | 0.0114 |
-| release | harness | none | 1 | 0.0 | 0 | 0.0000 |
+| release | harness | none | 2 | 0.0 | 0 | 0.0000 |
 | deploy | harness | none | 1 | 0.4 | 0 | 0.0000 |
 | report | harness | none | 1 | 7.0 | 0 | 0.0000 |
-| **total** | | | 26 | 1782.6 | 199777 | 1.9519 |
+| **total** | | | 27 | 1782.6 | 199777 | 1.9519 |
 
 ## Stages, Halden Trail (`ledger/halden-trail.jsonl`, rows carry no run id)
 
@@ -78,5 +78,6 @@ Cost and stage seconds are the sum of the run's ledger rows from the change's an
 | Examiner gpt-6.1-sol to gpt-6.1-terra (during run 3) | Keep the examiner different from the new builder | gpt-6.1-sol: 1 rows, $0.4194 and 297 s each; gpt-6.1-terra: 7 rows, $0.1208 and 146 s each |
 | Run 4 kept that routing | Run 3 built and released with it | gpt-6.1-sol: 5 rows, $0.3139 and 215 s each; gpt-6.1-terra: 3 rows, $0.1156 and 216 s each |
 
-The last three changes were made with the variables in `run_openai.sh`, not through `Router.set_route`,
-so they are not rows in `ledger/routing.jsonl`.
+The last three rows were set with the variables in `run_openai.sh`, not through `Router.set_route`.
+They were written to `ledger/routing-after-run.jsonl` after the runs. The Halden examiner setting has no
+ledger rows from before it, so it has no effect to compare.

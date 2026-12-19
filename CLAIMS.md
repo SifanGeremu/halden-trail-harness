@@ -9,6 +9,9 @@
 | Every delivery is attributed to the version that served it | `deliveries/` |
 | Planted bugs were run against the checks, and which check caught each is recorded | `mutation` in `records/gate/*/*.json` |
 | Rules the harness chose itself are marked as defaults in the mold | `mold.yaml` in the product repository |
+| Each rule in the Larkspur molds that cites an answer or a policy page appears word for word there | TRACE.md, `conversations/larkspur-pantry/`, `molds/larkspur-pantry/` |
+| Each Larkspur release commit names its issue and run, and now has a ledger release row (two added after the run) | TRACE.md, `ledger/larkspur-pantry.jsonl` |
+| Checks, money checks and planted bugs caught, per rule | TRACE.md, `records/gate/` |
 | Cost and time per stage, change and delivery | RESULTS.md, `ledger/`, `records/model_calls.json` |
 
 ## Known gaps
@@ -40,12 +43,21 @@
   run on its own.
 
 **Records**
-- Halden Trail has no product repository, no release record and no logged question-and-answer text: only the call
-  log (`conversations/halden-trail/`). Its ledger rows carry no run id or commit. Its mold in `molds/halden-trail/`
-  cannot be traced to a conversation; `conversations/halden-trail/PROVENANCE.md` traces it to the written brief.
-- The ledger has no release row for version 1 of either Larkspur run; their commits are in the product repositories. The code that writes that row was added after the runs, as was the
-  code that gives every new mold rule a reason. Most rules in the Larkspur molds from the runs have none.
-- Three routing changes were made through environment variables and are not in `ledger/routing.jsonl`.
+- Halden Trail has no product repository and no release record. Its ledger rows carry no run id or commit.
+- The harness did not save the Halden questions and answers. They were recovered after the runs from the Sim Hours
+  export (`conversations/halden-trail/sim-hours-record.jsonl`), and the mold was not generated from them.
+- Of the three persona rules in the Halden mold, the replies fully support one. The $250 limit in tomas.1.1 and most
+  of sam.1.1 are not in the cited reply; they match the written brief (`conversations/halden-trail/PROVENANCE.md`).
+- The harness did not write a ledger release row for version 1 in either Larkspur run. The two rows marked
+  `backfilled` were added after the runs from the product repository commits; their time and cost were not measured.
+- The release rows written during the runs have no issue number. The issue is named in the commit message.
+- The code that writes version 1's release row, records the issue number on later rows and gives every new mold
+  rule a reason was changed after the runs. Most rules in the Larkspur molds from the runs have no reason; the source
+  tag and TRACE.md show where each came from.
+- Three routing changes were made through environment variables. They were written to
+  `ledger/routing-after-run.jsonl` after the runs, not logged when made.
+- TRACE.md and `harness/trace.py` were written after the runs.
+- Several rules have few checks or catch no planted bug on their own (TRACE.md).
 - Ledger costs count direct OpenAI calls at twice the list price.
 - There is no container image, so the harness has only run on its author's machine.
 

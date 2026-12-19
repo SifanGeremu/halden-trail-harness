@@ -6,6 +6,7 @@ Larkspur Pantry.
 
 - [DESIGN.md](DESIGN.md): how it works
 - [RELEASES.md](RELEASES.md), [RESULTS.md](RESULTS.md): versions, cost and time, generated from the records
+- [TRACE.md](TRACE.md): each Larkspur rule to its logged answer, each release to its issue and ledger row, each rule to its checks
 - [CLAIMS.md](CLAIMS.md): what is claimed, the file behind each claim, and the known gaps
 
 ## Start it

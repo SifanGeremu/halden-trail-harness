@@ -1,16 +1,19 @@
 # Where the Halden Trail rules come from
 
-**This is not a conversation log.** The text of the questions and answers from the Halden Trail build was not saved.
-Only the list of calls was (`call-log.jsonl`, no question or answer text). This note was written after the build.
-It traces each rule in `molds/halden-trail/mold.yaml` to the published Week 2 brief, "The worked example: Halden
-Trail".
+The harness did not save the question and answer text during the Halden Trail build; it saved only the list of
+calls (`call-log.jsonl`). After the runs, the four questions and replies were recovered from the Sim Hours ATIF export
+of run `01a27fc2-f92f-75f3-925b-d4f250cbefbf` and written to `sim-hours-record.jsonl`, with each event's sequence
+number and previous-event hash. The harness did not use these replies to generate the mold.
 
-| Mold rules | Source tag in the mold | Where the brief states it |
-|---|---|---|
-| R1 to R12 | `policy:returns-policy-v1` | "The returns policy (version 1)", rules R1 to R12 |
-| rosa.1.1 | `rosa:q1` | "The people and what they will tell you", Rosa Mendes: 70% of routine tickets, zero breaches |
-| tomas.1.1 | `tomas:q1` | Same table, Tomás Reyes (rules R5, R6, R10); the $250 limit is R10 |
-| sam.1.1 | `sam:q1` | Same table, Sam Okoro: test mode, idempotency keys, approval channel, retries, repeated events |
+## The persona rules against the replies
 
-Gaps this does not close: the `q1` tags point at answers whose text is not on file, and no rule in this mold records a
-reason or marks a default.
+| Mold rule | Tag | What the logged answer supports | Not in that answer (in the written brief) |
+|---|---|---|---|
+| rosa.1.1 | `rosa:q1` | At least 70% of routine tickets closed without a person, and zero refunds that break the policy | nothing |
+| tomas.1.1 | `tomas:q1` | Nothing: the reply states the shipping rule (R5), not an approval limit | The $250 approval limit |
+| sam.1.1 | `sam:q1` | Idempotency key on every money call | Test mode, approval channel, help desk retries, repeated approval events |
+
+## The other rules
+
+R1 to R12 are tagged `policy:returns-policy-v1` and follow "The returns policy (version 1)" in the published Week 2
+brief, "The worked example: Halden Trail". No rule in this mold records a reason or marks a default.
